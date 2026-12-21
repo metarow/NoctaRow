@@ -2,23 +2,23 @@
 title: Noctarow
 projekt: Noctarow
 firma: MetaRow Software UG
-basis: quay.io/fedora-ostree-desktops/sway-atomic:44
+basis: quay.io/fedora-ostree-desktops/sway-atomic:45
 registry: quay.io/metarow/noctarow
 architekturen: [x86_64]
-status: im Betrieb auf zwei Geraeten, Registry-Verteilung offen
+status: im Betrieb auf drei Geraeten (eins auf Fedora 45, zwei auf 44), Registry-Verteilung offen
 erstellt: 2026-07-09
-tags: [bootc, fedora, sway, noctalia, quickshell, nushell, homebrew]
+tags: [bootc, fedora, sway, noctalia, nushell, homebrew]
 ---
 
 # Noctarow
 
 Ein bootc-Image auf Basis von **Fedora Sway Atomic**, erweitert um die
-**Noctalia**-Shell (Quickshell), mit korrekter Tastaturkonfiguration und
+**Noctalia**-Shell (Version 5), mit korrekter Tastaturkonfiguration und
 HiDPI-Unterstützung. Gebaut für die Schulungsflotte der MetaRow Software UG.
 
 > [!info] Namensherkunft
 > **Noct**alia + Meta**Row**. Geplante Image-Referenz:
-> `quay.io/metarow/noctarow:44`. Die Registry ist derzeit noch leer, jede
+> `quay.io/metarow/noctarow:45`. Die Registry ist derzeit noch leer, jede
 > Maschine baut lokal — siehe [[docs/04-quay-veroeffentlichung]].
 
 ## Dokumentation
@@ -35,14 +35,14 @@ HiDPI-Unterstützung. Gebaut für die Schulungsflotte der MetaRow Software UG.
 - [[docs/13-leitfaden-atomic-brew-homebrew|13 — Leitfaden: bootc-Image mit Homebrew (Vorarbeit)]]
 - [[docs/14-troubleshooting-atomic-brew|14 — Troubleshooting-Log: atomic-brew]]
 - [[docs/15-noctarow-basis-image|15 — Basis-Image mit Brew-Integration (umgesetzt, im Betrieb)]]
-- [[docs/16-erkenntnisse-noctalia-container|16 — Erkenntnisse: Noctalia, Container, Nushell]]
+- [[docs/16-erkenntnisse-noctalia-container|16 — Erkenntnisse: Noctalia 4, Container, Nushell]]
 - [[docs/18-autostart-nextcloud-sway|18 — Autostart: Nextcloud unter Sway]]
 - [[docs/19-flatpak-auf-sway-atomic|19 — Flatpak auf Sway Atomic]]
 - [[docs/20-sway-referenz|20 — Sway-Referenz]]
 - [[docs/21-sway-titelleiste-ausblenden|21 — Sway-Titelleiste ausblenden]]
 - [[docs/22-host-override-neue-hardware|22 — Host-Override für neue Hardware anlegen]]
 - [[docs/23-displaylink-evdi-dozenten-pc|23 — DisplayLink/evdi: abgeleitetes Image für den Dozenten-PC]]
-- [[docs/24-noctarow-noctalia-handover|24 — Noctalia startet nicht: Diagnose, Fix, Rollout-Falle]]
+- [[docs/24-noctarow-noctalia-handover|24 — Noctalia startet nicht: Diagnose, Fix, Rollout-Falle (Noctalia 4)]]
 
 Lücken in der Nummerierung (02, 08, 11, 17) sind historisch und bleiben —
 ein Umsortieren bräche Links und Git-Historie ohne Gewinn.
@@ -61,8 +61,7 @@ belassen.
 ```
 noctarow/
 ├── Containerfile               # Basis-Image; COPY overlay/ / -- spiegelt das Image 1:1
-├── Containerfile.displaylink   # abgeleitet FROM noctarow:44, evdi + DisplayLinkManager (nur Dozenten-PC)
-├── terra.repo                  # gevendort, excludepkgs=terra-obsolete
+├── Containerfile.displaylink   # abgeleitet FROM noctarow:45, evdi + DisplayLinkManager (nur Dozenten-PC)
 ├── overlay/
 │   ├── etc/xdg/foot/foot.ini           # shell=Terminal-Wrapper, font erhalten
 │   └── usr/

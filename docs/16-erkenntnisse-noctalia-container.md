@@ -12,6 +12,14 @@ status: im-container-verifiziert
 
 # 16 — Erkenntnisse: Noctalia, Container, Nushell
 
+> [!warning] Gilt für Noctalia 4 (Images bis Fedora 44)
+> Seit dem 2026-12-21 baut das Repo Fedora 45 mit Noctalia 5. Das ist ein
+> einzelnes Programm ohne Quickshell und ohne QML-Baum. Alles zu `qs`,
+> `noctalia-qs`, Terra, Qt 6.11 und den Pfaden der v4-Konfiguration ist damit
+> nur noch für den Yoga und den ASUS von Belang. Die Abschnitte zu Podman,
+> Capabilities und Nushell sind davon nicht berührt. Aktueller Stand:
+> [[docs/15-noctarow-basis-image]].
+
 > [!info] Zweck & Abgrenzung
 > Fortschreibung von [[docs/01-erkenntnisse]] um die Befunde aus dem
 > ersten Noctalia-Image-Durchlauf auf dem Yoga (x86_64). `01` ist gegen

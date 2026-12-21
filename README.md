@@ -1,6 +1,6 @@
 # Noctarow
 
-Custom bootc/OCI-Image auf Basis von Fedora Sway Atomic 44.
+Custom bootc/OCI-Image auf Basis von Fedora Sway Atomic 45 mit Noctalia 5.
 Ziel-Registry: `quay.io/metarow/noctarow` (angelegt, aber noch leer)
 Zielhardware: x86_64-Flotte der MetaRow Software UG, aktuell drei Geräte,
 siehe `docs/06-lenovo-yoga-deployment.md#für-die-flotte`
@@ -8,15 +8,17 @@ siehe `docs/06-lenovo-yoga-deployment.md#für-die-flotte`
 Betreiber: MetaRow Software UG
 
 > [!info] Stand: im Betrieb, Verteilung noch lokal
-> `noctalia-legacy` (Terra-Rename von `noctalia-shell`) kommt per `dnf`.
+> Noctalia 5 (Paket `noctalia`) kommt per `dnf` aus den Fedora-Updates.
 > `nushell`/`helix` kommen **nicht** ins Image, sondern zur Laufzeit über
 > Homebrew (`/var/home/linuxbrew`). Login-Shell bleibt `bash`, `nushell` ist
 > nur dem Terminal (foot) zugeordnet. Details in
 > `docs/15-noctarow-basis-image.md`.
 >
-> Ausgerollt und live verifiziert: **ASUS X515JA** (2026-08-25, per
-> `bootc upgrade`) und **Dozenten-PC** (2026-09-15, auf der abgeleiteten
-> DisplayLink-Variante). Für den **Yoga 920** ist kein Switch belegt.
+> Fedora 45 mit Noctalia 5 läuft auf dem **Dozenten-PC** (seit 2026-12-21, auf
+> der abgeleiteten DisplayLink-Variante). **ASUS X515JA** und **Yoga 920**
+> laufen noch auf dem 44er Image mit Noctalia 4. Letzter Repo-Stand dafür ist
+> `936b1e9`; neu bauen lässt er sich zurzeit nicht, weil `noctalia-legacy` in
+> Terra fehlt.
 >
 > **Jede Maschine baut bisher selbst** und schaltet über
 > `--transport containers-storage` um. Die Registry ist noch leer, ein
@@ -102,7 +104,8 @@ Komfort.
       Widerspruch auflösen, dann eins von beidem umsetzen
 - [ ] cosign-Signierung der Images
 - [ ] QEMU-Vortest vor dem Bare-Metal-Boot
-- [ ] Entscheidung: Terra (Drittanbieter) vs. `noctalia-qs` selbst bauen
-- [ ] Entscheidung: v4 (`-legacy`) vs. v5-Track — Stand geprüft, v5 ist noch
-      Beta, siehe `docs/24-noctarow-noctalia-handover.md#6`
-- [ ] Yoga 920 auf den aktuellen Stand bringen, für ihn ist kein Switch belegt
+- [ ] Entscheidung: Yoga 920 und ASUS X515JA auf Fedora 45 mit Noctalia 5
+      heben oder auf dem 44er Stand lassen. Vorher je eine `noctalia.toml` in
+      `hosts/yoga920/` und `hosts/asus-x515ja/` anlegen
+- [ ] VPN: dem 45er Image fehlen gegenüber `:44` die NetworkManager-Module für
+      L2TP, Libreswan, SSTP und VPNC. Prüfen, ob ein Gerät sie braucht

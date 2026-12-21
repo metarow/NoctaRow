@@ -8,6 +8,11 @@ status: abgeschlossen
 
 # 24 — Noctalia startet nicht: Diagnose, Fix, Rollout-Falle
 
+> [!warning] Gilt für Noctalia 4 (Images bis Fedora 44)
+> Seit dem 2026-12-21 baut das Repo Noctalia 5, siehe Abschnitt 6. Startpfad,
+> Guards und QML-Spiegel aus den Abschnitten 3 bis 5 gibt es dort nicht mehr.
+> Der `/etc`-Check aus 4.4 gilt weiter.
+
 **Projekt:** Noctarow (bootc-Image, Fedora Sway Atomic 44 + Noctalia + Homebrew-Toolchain)
 **Repo-Artefakte:** `Containerfile`, `terra.repo`, `overlay/`, `scripts/noctarow.nu`
 **Stand:** 2026-08-25 — Fix im Image (4.1, 4.2), Abhängigkeiten geprüft (4.3),
@@ -210,7 +215,25 @@ RUN test -x /usr/bin/qs \
 Mit dem Umzug greift auch der `noctarow etc-drift-check` aus 4.4 unverändert
 weiter — der betrifft die Sway-Config, nicht den QML-Baum selbst.
 
-## 6. Roadmap-Notiz: v4 → v5 — Upstream-Stand geprüft, Wechsel (noch) nicht empfohlen
+## 6. v4 → v5 — vollzogen am 2026-12-21
+
+Noctalia 5 ist nicht mehr Beta: Version 5.8.0 liegt regulär in den Updates von
+Fedora 45. `noctalia-legacy` gibt es für Fedora 45 in Terra nicht, und
+`noctalia-qs` hängt an Qt 6.11, Fedora 45 liefert 6.12. Das Repo baut seitdem
+v5:
+
+- Paket `noctalia` aus Fedora, Terra entfällt
+- Start mit `exec noctalia`, kein `qs`, keine QML-Kopie
+- Konfiguration in `~/.config/noctalia/config.toml`, im Repo als
+  `hosts/<name>/noctalia.toml`. Die v4-Einstellungen müssen von Hand
+  übertragen werden
+- Sperre und Bildschirm-aus bei Inaktivität sind ab Werk aus und müssen dort
+  unter `[idle.behavior.*]` eingeschaltet werden
+
+Umgestellt ist der Dozenten-PC. Yoga und ASUS laufen weiter mit v4, dort fehlt
+noch die `noctalia.toml`.
+
+### Frühere Einschätzung (2026-08-25, überholt)
 
 Terra führt inzwischen Noctalia v5. Das läuft ohne Quickshell und ohne Qt direkt
 auf Wayland/OpenGL ES und bringt ein echtes Binary mit. Die `/etc`-Problematik
@@ -251,7 +274,7 @@ Commit-Historie).
 ## Nützliche Befehle
 
 ```bash
-# Shell manuell starten (nur in laufender Wayland-Session)
+# Nur Noctalia 4: Shell manuell starten (in laufender Wayland-Session)
 qs -p /usr/share/noctarow/noctalia-shell     # Produktionspfad (Image)
 qs -p /etc/xdg/quickshell/noctalia-shell     # RPM-Kopie, Azubi-Experimentierfläche
 qs -c noctalia-shell

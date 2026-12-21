@@ -21,20 +21,20 @@ noctarow doctor
 Basis-Image gegenprüfen:
 
 ```nu
-noctarow inspect-base 44
+noctarow inspect-base 45
 ```
 
 ## Stufe 1 — Bauen
 
 ```nu
-noctarow build                      # Tag 44, lokale Architektur (x86_64)
+noctarow build                      # Tag 45, lokale Architektur (x86_64)
 noctarow build --no-cache           # ohne Layer-Cache
 ```
 
 Das Ergebnis trägt zwei Tags:
 
-- `quay.io/metarow/noctarow:44-amd64` — für den Push
-- `localhost/noctarow:44` — für den lokalen Test
+- `quay.io/metarow/noctarow:45-amd64` — für den Push
+- `localhost/noctarow:45` — für den lokalen Test
 
 > [!info] `--tag` wählt die Fedora-Version
 > Beide Containerfiles werten `FEDORA_MAJOR` aus, Standard ist 45. Der
@@ -46,7 +46,7 @@ Das Ergebnis trägt zwei Tags:
 Nur für den Dozenten-PC, setzt den Basis-Build voraus:
 
 ```nu
-noctarow build-displaylink          # -> localhost/noctarow-displaylink:44
+noctarow build-displaylink          # -> localhost/noctarow-displaylink:45
 ```
 
 Was dabei zu prüfen ist, steht in
@@ -95,10 +95,10 @@ Steht dort `German (no dead keys)`, trägt die Drop-in-Kette.
 - `keyboard-check` meldet das deutsche Layout
 - **Noctalia schreibt nicht nach `/usr`** — dort ist auf bootc read-only
 
-Zum letzten Punkt: falls Quickshell beim Start in sein Installationsverzeichnis
-schreiben will, siehst du das hier sofort. Dann muss der Pfad nach
-`~/.config/quickshell/` gespiegelt werden, statt direkt aus `/usr/share`
-geladen zu werden.
+Zum letzten Punkt: Noctalia 5 liest `~/.config/noctalia/config.toml` und legt
+Änderungen aus dem Einstellungsfenster in
+`~/.local/state/noctalia/settings.toml` ab. Schreibversuche nach `/usr` wären
+ein Fehler.
 
 Für Debugging eine Shell statt Sway:
 

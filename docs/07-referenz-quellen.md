@@ -29,27 +29,27 @@ tags: [referenz, upstream]
 Der Merge Request, der das Tastaturproblem upstream beheben soll, liegt gegen
 `sway-config-fedora`. Bis er durch ist, ist unser Drop-in die Lösung.
 
-## Noctalia / Quickshell
+## Noctalia
 
 | Was | Wo |
 |---|---|
-| Noctalia-Shell | `github.com/noctalia-dev/noctalia-shell` |
-| Terra (Fyra Labs), liefert `noctalia-legacy` + `noctalia-qs` | `repos.fyralabs.com/terra44`, gevendort als `terra.repo` |
-| Quickshell (Fedora-Paket) | `dnf install quickshell` — **für Noctarow nicht verwendbar**, siehe Warnung |
+| Noctalia 5, upstream | `github.com/noctalia-dev/noctalia` |
+| Noctalia 5, Paket `noctalia` | Fedora-Updates, ab Fedora 45 |
+| Noctalia 4 (nur Images bis Fedora 44) | `github.com/noctalia-dev/noctalia-shell`, Paket `noctalia-legacy` aus Terra (Fyra Labs) |
 
-> [!danger] Fedoras `quickshell` kollidiert mit `noctalia-qs`
-> Noctalia v4 braucht den eigenen Quickshell-Fork `noctalia-qs`. Der liefert
-> dieselben Provides wie Fedoras `quickshell` und ist **nicht gleichzeitig**
-> installierbar. Für Noctarow gilt deshalb: `noctalia-legacy` über Terra
-> installieren, das zieht `noctalia-qs` mit. **Kein `dnf install quickshell`.**
-> Hergeleitet in [[docs/16-erkenntnisse-noctalia-container#`noctalia-qs` kollidiert mit Fedoras `quickshell`]].
+Noctalia 5 ist ein einzelnes Programm und braucht weder Quickshell noch ein
+Fremdrepo. `terra.repo` ist deshalb seit 2026-12-21 nicht mehr im Repo.
 
-> [!tip] `matugen` und `cliphist` brauchen kein COPR
-> Beide liegen für aarch64 **und** x86_64 in den offiziellen Fedora-Repos und
-> kommen ohnehin als Weak Dependencies von `noctalia-legacy` mit. Für ein
-> bootc-Image, das jahrelang auf Schulungsrechnern bootet, ist das erheblich:
-> COPRs geben weder Signatur- noch Lebensdauer-Zusagen. Genau deshalb ist die
-> DisplayLink-COPR unten eine bewusst isolierte Ausnahme.
+> [!warning] Noctalia 4 ist zurzeit nicht neu baubar
+> `noctalia-legacy` ist aus Terra verschwunden (Stand 2026-12-15). Die Images
+> auf dem Yoga und dem ASUS bleiben deshalb auf ihrem Stand. Warum v4 den Fork
+> `noctalia-qs` statt Fedoras `quickshell` brauchte, steht in
+> [[docs/16-erkenntnisse-noctalia-container#`noctalia-qs` kollidiert mit Fedoras `quickshell`]].
+
+> [!note] `matugen`, `cliphist` und `cava` sind nicht mehr im Image
+> Sie kamen als Weak Dependencies von Noctalia 4 mit. Noctalia 5 zieht sie
+> nicht nach (geprüft in `localhost/noctarow-displaylink:45`). Wer sie braucht,
+> installiert sie selbst.
 
 ## DisplayLink / evdi (nur Dozenten-PC)
 

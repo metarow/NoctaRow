@@ -4,7 +4,7 @@ aliases: [DisplayLink evdi, USB-Monitor Sway Atomic, evdi bootc]
 tags: [fedora, sway-atomic, bootc, displaylink, evdi, wlroots, akmod, dozenten-pc, noctarow]
 zielgeraet: Dozenten-PC (Ivy-Bridge Intel iGPU, x86_64)
 erstellt: 2026-07-15
-verifiziert_am: 2026-09-15
+verifiziert_am: 2026-12-21
 status: verifiziert
 ---
 
@@ -13,6 +13,25 @@ status: verifiziert
 > [!success] Ergebnis
 > Dritter Monitor per DisplayLink läuft unter Fedora Sway Atomic 44 auf einem selbstgebauten bootc-Image. `bootc switch` → Reboot → Monitor erkannt → System stabil. Der wlroots/evdi-Weg, der historisch als fragil gilt, funktioniert auf **reiner Intel-Grafik** mit dem Flag `--unsupported-gpu`.
 > **Offen:** foot-Terminal startet im Testimage nicht (vermutlich fehlende Config, s. u.).
+
+## Stand Fedora 45 (2026-12-21)
+
+Der Dozenten-PC läuft auf `localhost/noctarow-displaylink:45`: Kernel
+`7.3.9-300.fc45`, Sway 1.12, `displaylink` und `evdi` 1.15.1. Alle drei
+Monitore sind da. Die Abschnitte darunter sind das Protokoll der Einrichtung
+unter Fedora 44. Drei Dinge haben sich geändert:
+
+- **evdi-Version:** `Containerfile.displaylink` leitet sie aus
+  `/usr/src/evdi-*` ab, statt `1.15.0` fest einzutragen.
+- **Signaturschlüssel:** Ab Fedora 45 lehnt `rpm -i` Pakete mit unbekanntem
+  Schlüssel ab (`does not verify … NOKEY`). Der Build importiert deshalb vorher
+  den Schlüssel des COPR mit `rpm --import`. Die Prüfung bleibt an.
+- **Aufwecken:** Schaltet Sway 1.12 nach Bildschirm-aus alle Ausgänge zusammen
+  ein, scheitert DisplayLink mit `Backend commit failed`, der Monitor bleibt
+  dunkel. Ein zweites `power on` klappt; warum das erste scheitert, ist
+  ungeklärt. `hosts/dozenten-pc/displays-on.sh` fasst nach, aufgerufen über
+  `resume_command` in `noctalia.toml`. Wer die Monitore anders abschaltet,
+  muss das Skript selbst aufrufen.
 
 ## Ausgangslage
 
@@ -158,6 +177,11 @@ Alle grün → Switch, Reboot, `swaymsg -t get_outputs` → dritter Monitor.
 ---
 
 ## Kommentiertes Containerfile
+
+> [!note] Historischer Abdruck
+> Maßgeblich ist `Containerfile.displaylink` im Repo. Der Abdruck zeigt das
+> erste Testimage unter Fedora 44, ohne Schlüsselimport und mit fester
+> evdi-Version.
 
 > [!warning] Dies ist das isolierte Testimage
 > Basis ist das nackte `sway-atomic:44` – ohne Noctalia, foot-Config, Nushell-Shell. Der evdi-Teil wandert später in ein **abgeleitetes** Image (`FROM noctarow:latest`), nicht ins Basis-Containerfile (s. Architekturentscheidung).

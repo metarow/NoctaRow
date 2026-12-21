@@ -2,14 +2,25 @@
 titel: Noctarow-Basis-Image — atomic-brew als Ausgangspunkt
 aliases: [Basis-Image-Entwurf, atomic-brew-Merge]
 teil_von: "[[README]]"
-tags: [bootc, podman, homebrew, sway, noctalia, nushell, terra, containerfile, bash]
+tags: [bootc, podman, homebrew, sway, noctalia, nushell, containerfile, bash]
 zielgeraet: x86_64-Flotte (Yoga 920, ASUS X515JA, Dozenten-PC)
 erstellt: 2026-08-02
-verifiziert_am: 2026-09-15
-status: im Betrieb — ausgerollt auf ASUS X515JA und Dozenten-PC
+verifiziert_am: 2026-12-21
+status: im Betrieb — Dozenten-PC auf Fedora 45, ASUS X515JA und Yoga 920 auf 44
 ---
 
 # 15 — Noctarow-Basis-Image: atomic-brew + Noctarow-Konfiguration
+
+> [!important] Umstellung auf Fedora 45 und Noctalia 5 (2026-12-21)
+> - Basis ist `sway-atomic:45`, wählbar über `ARG FEDORA_MAJOR`.
+> - `noctalia` kommt aus den Fedora-Updates. Terra, `noctalia-legacy`,
+>   `noctalia-qs` und die QML-Kopie unter `/usr/share/noctarow/` entfallen.
+> - `95-noctalia.conf` startet `noctalia` statt `qs -p …`.
+> - `oo7-daemon.service` wird global eingeschaltet. Er ersetzt in Fedora 45
+>   `gnome-keyring`, ist dort aber ab Werk aus.
+>
+> Dateien, `Containerfile` und Befehle unten sind auf diesem Stand. Die
+> datierten Kästen direkt darunter beschreiben das 44er Image mit Noctalia 4.
 
 > [!success] Containerfile umgestellt und rootless verifiziert (2026-08-14)
 > Repo-Root-`Containerfile` und `overlay/`-Baum entsprechen jetzt exakt dieser
@@ -52,8 +63,9 @@ status: im Betrieb — ausgerollt auf ASUS X515JA und Dozenten-PC
 >   `localhost/noctarow-displaylink:44`. Details:
 >   [[docs/23-displaylink-evdi-dozenten-pc]].
 >
-> Für den **Yoga 920** ist kein Switch belegt. Er war die Build-Maschine
-> dieser Note, das Image lag dort nur in `containers-storage`.
+> Der **Yoga 920** läuft ebenfalls auf dem eigenen Image
+> (`quay.io/metarow/noctarow:44-amd64` aus `containers-storage`, erfasst am
+> 2026-12-10).
 >
 > Verteilung läuft weiterhin ausschließlich über `containers-storage`, jede
 > Maschine baut selbst. `quay.io/metarow/noctarow` ist leer.
@@ -85,8 +97,8 @@ Zusammengeführt werden:
    gegen die sudo-Falle des Installers, systemd-User-Unit als
    Erstinstallation, `COPY overlay/ /` als Strukturprinzip.
 2. **Noctarow-Konfiguration** ([[docs/09-yoga-buildumgebung]] + Noctalia-
-   Integration): Terra gevendort, `noctalia-legacy` per dnf, Sway-Drop-in-
-   Kette, foot-Default, SDDM-HiDPI, Guard gegen `terra-obsolete`.
+   Integration): `noctalia` per dnf aus Fedora, Sway-Drop-in-Kette,
+   foot-Default, SDDM-HiDPI, Guard auf die v5-Linie.
 
 > [!note] Bewusst akzeptierter Trade-off
 > brew liefert „latest zum Installationszeitpunkt" — auf mehreren Geräten
@@ -94,7 +106,7 @@ Zusammengeführt werden:
 > neuen Vorgehen akzeptiert; dafür bleiben beide Tools unabhängig vom
 > Image-Lebenszyklus aktuell und `bootc rollback` fasst sie nie an.
 
-> [!note] Basis bleibt `sway-atomic:44`, nicht Hyprland
+> [!note] Basis bleibt `sway-atomic`, nicht Hyprland
 > Ein offizielles Hyprland-Atomic-Image aus `fedora-ostree-desktops`
 > existiert nicht. Hyprland bleibt ein eigenes Modul/eigene Rolle in der
 > Rollen-Matrix — nicht Teil dieses Basis-Images.
@@ -118,7 +130,6 @@ mkdir -p overlay/usr/share/sway/config.d \
 | Pfad | Zweck |
 |---|---|
 | `Containerfile` | Image-Definition (unten) |
-| `terra.repo` | gevendort, **mit `excludepkgs=terra-obsolete`** |
 | `overlay/usr/share/sway/config.d/` | 30-borders, 50-keyboard, 70-output, kommentierte Platzhalter 90-bar/90-swayidle, 95-noctalia |
 | `overlay/usr/share/noctarow/environment.noctarow` | wird im Build an `/etc/sway/environment` **angehängt** |
 | `overlay/usr/lib/tmpfiles.d/homebrew.conf` | `/var/home/linuxbrew` vorab, User-owned |
@@ -130,30 +141,6 @@ mkdir -p overlay/usr/share/sway/config.d \
 | `hosts/<name>/`, `scripts/` | drei Hosts: `yoga920`, `asus-x515ja`, `dozenten-pc` |
 
 ## Die Dateien
-
-### `terra.repo`
-
-Wie gevendort, plus die Lehre aus dem `terra-obsolete`-Vorfall. Ohne
-nushell im Image ist die Obsoletes-Falle entschärft, der Ausschluss bleibt
-trotzdem drin — Terra soll grundsätzlich keine Metapaket-Umleitungen in
-den Build tragen:
-
-```bash
-cat > terra.repo << 'EOF'
-[terra]
-name=Terra $releasever
-baseurl=https://repos.fyralabs.com/terra$releasever
-type=rpm
-skip_if_unavailable=False
-gpgcheck=1
-repo_gpgcheck=1
-gpgkey=https://repos.fyralabs.com/terra$releasever/key.asc
-enabled=1
-enabled_metadata=1
-metadata_expire=4h
-excludepkgs=terra-obsolete
-EOF
-```
 
 ### `overlay/usr/lib/tmpfiles.d/homebrew.conf`
 
@@ -289,7 +276,7 @@ Login-Shell bleibt unangetastet bash — kein `chsh`, kein
 Unverändert aus dem Bestand übernehmen (`30-borders.conf`,
 `50-keyboard.conf`, `70-output.conf` mit dem konservativen Image-Default
 `output * scale 1`, kommentierte Platzhalter `90-bar.conf`/`90-swayidle.conf`,
-`95-noctalia.conf` mit `exec qs -p /usr/share/noctarow/noctalia-shell`) —
+`95-noctalia.conf` mit `exec noctalia`) —
 jetzt unter `overlay/usr/share/sway/config.d/`.
 
 > [!warning] Die 90-*-Dateien sind nicht leer, sondern kommentiert
@@ -299,7 +286,7 @@ jetzt unter `overlay/usr/share/sway/config.d/`.
 > löschen, ohne dass etwas auffällt.
 
 ```bash
-printf 'exec qs -p /usr/share/noctarow/noctalia-shell\n' \
+printf 'exec noctalia\n' \
     > overlay/usr/share/sway/config.d/95-noctalia.conf
 ```
 
@@ -315,32 +302,25 @@ printf 'exec qs -p /usr/share/noctarow/noctalia-shell\n' \
 ## `Containerfile`
 
 ```dockerfile
-FROM quay.io/fedora-ostree-desktops/sway-atomic:44
+ARG FEDORA_MAJOR=45
+FROM quay.io/fedora-ostree-desktops/sway-atomic:${FEDORA_MAJOR}
 
 # Manche Pakete verlangen ein vorhandenes /var/roothome, sonst bricht der Build ab.
 RUN mkdir -p /var/roothome
 
-# Terra (Fyra Labs): Quelle für noctalia-legacy/noctalia-qs, x86_64 + aarch64.
-# Gevendort inkl. excludepkgs=terra-obsolete und skip_if_unavailable=False.
-COPY terra.repo /etc/yum.repos.d/terra.repo
-
-# --- Schicht 1: Noctalia (dnf) ---
-# noctalia-qs verlangt Qt 6.11; dnf hebt qt6-qtbase als normale Abhängigkeit an.
-# Terra hat die v4-Linie von noctalia-shell auf noctalia-legacy umbenannt.
-# Bewusst NICHT im Image: nushell und helix — die kommen per brew nach /var.
-RUN dnf install -y noctalia-legacy \
+# --- Schicht 1: Noctalia 5 (dnf) ---
+# Seit Fedora 45 liegt Noctalia 5 in den regulaeren Fedora-Updates; Terra
+# (frueher Quelle fuer noctalia-legacy, v4) wird nicht mehr gebraucht.
+# v5 ist ein einzelnes Programm ohne Quickshell und ohne QML-Baum in /etc.
+# Bewusst NICHT im Image: nushell und helix -- die kommen per brew nach /var.
+RUN dnf install -y noctalia \
     && dnf clean all \
     && rm -rf /var/cache/libdnf5 /var/cache/dnf
 
-# Guard: erfolgreicher dnf-Exit-Code ist KEIN Beweis der Installation
-# (Obsoletes-Umleitung, siehe terra-obsolete-Vorfall).
-RUN rpm -q noctalia-legacy
-
-# QML-Baum nach /usr spiegeln: /etc/xdg liefe sonst durch den ostree
-# Drei-Wege-Merge und zerfiele in zwei Versionen. Begründung in
-# docs/24-noctarow-noctalia-handover.md, Abschnitt 5.
-RUN mkdir -p /usr/share/noctarow \
-    && cp -a /etc/xdg/quickshell/noctalia-shell /usr/share/noctarow/noctalia-shell
+# Guard: erfolgreicher dnf-Exit-Code ist KEIN Beweis der Installation,
+# und es muss die v5-Linie sein (andere CLI und Konfiguration als v4).
+RUN rpm -q noctalia \
+    && test "$(rpm -q --qf '%{VERSION}' noctalia | cut -d. -f1)" = 5
 
 # --- Schicht 2: Build-Toolchain für Homebrew (read-only in /usr) ---
 # brew selbst landet zur Laufzeit in /var/home/linuxbrew, nie im Image.
@@ -355,21 +335,19 @@ RUN dnf -y install \
 # --- Schicht 3: Overlay (Sway, foot, SDDM, tmpfiles, Bootstrap, Wrapper) ---
 COPY overlay/ /
 
-# Guard: qs -p muss auf das Verzeichnis zeigen, nie auf shell.qml --
-# sonst startet der Prozess, scheitert an den relativen QML-Imports
-# und blockiert stumm den Instanznamen.
-RUN ! grep -rq "noctalia-shell/shell.qml" /usr/share/sway/ \
-    && test -f /etc/xdg/quickshell/noctalia-shell/shell.qml
-
-# Guard: der gespiegelte /usr-Baum muss existieren und qs muss ihn finden.
-RUN test -x /usr/bin/qs \
-    && test -f /usr/share/noctarow/noctalia-shell/shell.qml
+# Guard: Sway muss Noctalia 5 starten, nicht mehr den v4-Aufruf ueber qs.
+RUN test -x /usr/bin/noctalia \
+    && grep -qx 'exec noctalia' /usr/share/sway/config.d/95-noctalia.conf
 
 RUN chmod +x /usr/libexec/noctarow/homebrew-bootstrap.sh \
              /usr/libexec/noctarow/terminal-shell \
     && systemctl --global enable homebrew-bootstrap.service
 
-# Sway-Umgebung: append, nicht ersetzen — start-sway sourct /etc/sway/environment.
+# Schluesselbund: Fedora 45 ersetzt gnome-keyring durch oo7-daemon, schaltet
+# den Dienst aber nicht ein -- ohne ihn fehlt org.freedesktop.secrets.
+RUN systemctl --global enable oo7-daemon.service
+
+# Sway-Umgebung: append, nicht ersetzen -- start-sway sourct /etc/sway/environment.
 RUN cat /usr/share/noctarow/environment.noctarow >> /etc/sway/environment
 
 # Qualitätssicherung
@@ -392,18 +370,18 @@ LABEL org.opencontainers.image.title="Noctarow" \
 cd ~/projekte/noctarow
 
 # sudo zwingend: Image muss in root's containers-storage für bootc switch
-sudo podman build -t quay.io/metarow/noctarow:44-amd64 -t localhost/noctarow:44 .
+sudo podman build -t quay.io/metarow/noctarow:45-amd64 -t localhost/noctarow:45 .
 
 # Guard von außen wiederholen — kostet Sekunden, spart einen Boot-Zyklus
-sudo podman run --rm localhost/noctarow:44 rpm -q noctalia-legacy
-sudo podman run --rm localhost/noctarow:44 bash -c \
+sudo podman run --rm localhost/noctarow:45 rpm -q noctalia
+sudo podman run --rm localhost/noctarow:45 bash -c \
     'test -x /usr/libexec/noctarow/homebrew-bootstrap.sh && test -x /usr/libexec/noctarow/terminal-shell && echo overlay-ok'
 ```
 
 Aktivieren und Rückweg:
 
 ```bash
-sudo bootc switch --transport containers-storage localhost/noctarow:44
+sudo bootc switch --transport containers-storage localhost/noctarow:45
 sudo systemctl reboot
 
 # Rückweg
@@ -450,7 +428,8 @@ getent passwd "$USER" | cut -d: -f7    # -> /bin/bash
       (2026-08-14)
 - [x] Echter `sudo podman build` (root-Storage) — erfolgreich (2026-08-14)
 - [x] `bootc switch` + Reboot — vollzogen auf ASUS X515JA (2026-08-25) und
-      Dozenten-PC (2026-09-15), siehe Callout oben. Yoga 920 offen.
+      Dozenten-PC (2026-09-15), siehe Callout oben. Yoga 920 läuft ebenfalls
+      auf dem 44er Image.
 - [x] `90-bar.conf` gegen `sway-config-fedora` verifiziert (2026-09-15): das
       Basis-Image liefert einen `bar { swaybar_command waybar }`-Block, also
       beides zugleich. Unser gleichnamiger Platzhalter verdrängt ihn.

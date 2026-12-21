@@ -172,11 +172,12 @@ ps | where name =~ nextcloud | select pid name start
 ```
 
 **Kein entsperrter Schlüsselbund.** Der Client holt das Passwort über
-libsecret. Läuft kein `gnome-keyring-daemon`, hängt er in einer
+libsecret. Läuft kein Schlüsselbund-Dienst (ab Fedora 45 `oo7-daemon`, vorher
+`gnome-keyring-daemon`), hängt er in einer
 Passwortabfrage oder bleibt unverbunden:
 
 ```nu
-ps | where name =~ "gnome-keyring|kwalletd" | select pid name
+ps | where name =~ "oo7-daemon|gnome-keyring|kwalletd" | select pid name
 ```
 
 **Startreihenfolge.** `After=graphical-session.target` garantiert nicht, dass
@@ -226,7 +227,9 @@ Datenzeile zu führen und das Target beim Rendern einzusetzen, statt
       `WantedBy=sway-session.target` der belegbare Weg.
 - [ ] Kaltstart-Test: läuft der Client, bevor die Bar oben ist? → Race prüfen
 - [ ] Tray-Registrierung gegen Noctalias StatusNotifierItem-Host messen
-- [ ] Schlüsselbund: welcher Daemon läuft im Sway-Atomic-Image überhaupt?
+- [x] Schlüsselbund: welcher Daemon läuft im Sway-Atomic-Image überhaupt? —
+      ab Fedora 45 `oo7-daemon` statt `gnome-keyring`. Fedora schaltet den
+      Dienst nicht ein, der `Containerfile` holt das nach (2026-12-21)
 - [ ] Entscheidung dedizierte Unit vs. `xdg-desktop-autostart.target` festhalten
 - [ ] Nach Entscheidung: Unit + Symlink ins Containerfile promoten
 - [ ] Autostart-Einträge als Feld in `policy.nuon` vorsehen

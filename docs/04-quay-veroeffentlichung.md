@@ -18,8 +18,8 @@ andocken kann.
 > ```
 > Alle drei Geräte bauen bis auf Weiteres selbst und schalten über
 > `--transport containers-storage` um. Solange hier nichts liegt, existiert
-> kein gemeinsamer Flottenstand und die Tags `:44`, `:stable` und
-> `:44.<datum>` aus der Tabelle unten sind Planung, keine Realität. Das ist
+> kein gemeinsamer Flottenstand und die Tags `:45`, `:stable` und
+> `:45.<datum>` aus der Tabelle unten sind Planung, keine Realität. Das ist
 > der erste offene Punkt im Root-`README.md`.
 
 ## Einrichtung (einmalig, im Browser)
@@ -59,9 +59,9 @@ Podman fragt interaktiv nach Benutzer und Token und legt die Credentials unter
 
 | Tag | Bedeutung | Wer nutzt es |
 |---|---|---|
-| `44` | Manifest-List, aktuell, folgt Fedora 44 | Entwicklung, Test |
-| `44-amd64`, `44-arm64` | arch-spezifisch, Push-Ziele | nur intern |
-| `44.20260709` | gepinnter Stand, unveränderlich | **Schulungsflotte** |
+| `45` | Manifest-List, aktuell, folgt Fedora 45 | Entwicklung, Test |
+| `45-amd64`, `45-arm64` | arch-spezifisch, Push-Ziele | nur intern |
+| `45.20261221` | gepinnter Stand, unveränderlich | **Schulungsflotte** |
 | `stable` | Alias auf den geprüften gepinnten Stand | Schulungsflotte |
 
 > [!important] Für die Flotte nie ein Floating-Tag
@@ -77,8 +77,8 @@ mit `arm64` ist damit vertagt, bis eine solche Plattform wieder ansteht.
 
 ```nu
 use scripts/noctarow.nu *
-noctarow build --tag 44
-noctarow push  --tag 44          # → quay.io/metarow/noctarow:44-amd64
+noctarow build --tag 45
+noctarow push  --tag 45          # → quay.io/metarow/noctarow:45-amd64
 ```
 
 Braucht es später doch `arm64`, ist der native GitHub-Actions-Runner der
@@ -88,7 +88,7 @@ und [[docs/10-github-repository#Schritt 5 — Was `ubuntu-24.04-arm` bedeutet]].
 Erst dann wird eine Manifest-List gebaut:
 
 ```nu
-noctarow manifest --tag 44       # → quay.io/metarow/noctarow:44
+noctarow manifest --tag 45       # → quay.io/metarow/noctarow:45
 ```
 
 Das Skript baut die Liste aus den bereits in der Registry liegenden
@@ -98,7 +98,7 @@ fremde Architektur herunter.
 Kontrolle:
 
 ```nu
-skopeo inspect --raw docker://quay.io/metarow/noctarow:44
+skopeo inspect --raw docker://quay.io/metarow/noctarow:45
 | from json | get manifests | select platform.architecture
 ```
 
@@ -107,8 +107,8 @@ skopeo inspect --raw docker://quay.io/metarow/noctarow:44
 ```nu
 let heute = (date now | format date "%Y%m%d")
 
-podman manifest push --all $"quay.io/metarow/noctarow:44" $"docker://quay.io/metarow/noctarow:44.($heute)"
-skopeo copy $"docker://quay.io/metarow/noctarow:44.($heute)" docker://quay.io/metarow/noctarow:stable
+podman manifest push --all $"quay.io/metarow/noctarow:45" $"docker://quay.io/metarow/noctarow:45.($heute)"
+skopeo copy $"docker://quay.io/metarow/noctarow:45.($heute)" docker://quay.io/metarow/noctarow:stable
 ```
 
 ## Alternative: nativ bauen ohne zweite Maschine
