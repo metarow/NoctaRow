@@ -39,6 +39,10 @@ RUN chmod +x /usr/libexec/noctarow/homebrew-bootstrap.sh \
              /usr/libexec/noctarow/terminal-shell \
     && systemctl --global enable homebrew-bootstrap.service
 
+# Schluesselbund: Fedora 45 ersetzt gnome-keyring durch oo7-daemon, schaltet
+# den Dienst aber nicht ein -- ohne ihn fehlt org.freedesktop.secrets.
+RUN systemctl --global enable oo7-daemon.service
+
 # Sway-Umgebung: append, nicht ersetzen -- start-sway sourct /etc/sway/environment.
 RUN cat /usr/share/noctarow/environment.noctarow >> /etc/sway/environment
 
