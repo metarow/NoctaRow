@@ -103,7 +103,6 @@ export def "noctarow base-arches" [tag: string = "45"] {
 # Baut das Image für die lokale Architektur. Rootless.
 export def "noctarow build" [
     --tag (-t): string = "45"       # Fedora-Major als Tag
-    --noctalia-ref: string = "main" # Branch oder Tag von noctalia-shell
     --no-cache
 ] {
     let arch = (oci-arch)
@@ -113,7 +112,6 @@ export def "noctarow build" [
         build
         --tag $full
         --build-arg $"FEDORA_MAJOR=($tag)"
-        --build-arg $"NOCTALIA_REF=($noctalia_ref)"
     ]
     if $no_cache { $args = ($args | append "--no-cache") }
     $args = ($args | append ".")

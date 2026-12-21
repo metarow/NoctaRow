@@ -36,18 +36,10 @@ Das Ergebnis trägt zwei Tags:
 - `quay.io/metarow/noctarow:44-amd64` — für den Push
 - `localhost/noctarow:44` — für den lokalen Test
 
-> [!warning] `--tag` wechselt nicht die Fedora-Version
-> Der Basis-`Containerfile` hat **kein `ARG`**, `FROM …/sway-atomic:44` ist
-> fest verdrahtet. `--tag` und `--noctalia-ref` werden zwar als `--build-arg`
-> übergeben, aber von niemandem gelesen — podman meldet das beim Build als
-> „one or more build args were not consumed". Ein `noctarow build --tag 45`
-> erzeugt also ein **44er Image mit falschem Etikett**, keinen
-> Rawhide-Vorlauf.
->
-> `Containerfile.displaylink` wertet `FEDORA_MAJOR` dagegen korrekt aus. Die
-> beiden Dateien verhalten sich hier unterschiedlich. Zu entscheiden: `ARG`
-> im Basis-`Containerfile` nachrüsten oder die wirkungslosen Flags aus
-> `scripts/noctarow.nu` entfernen. Steht als offener Punkt im Root-`README.md`.
+> [!info] `--tag` wählt die Fedora-Version
+> Beide Containerfiles werten `FEDORA_MAJOR` aus, Standard ist 45. Der
+> Basis-`Containerfile` verlangt Noctalia 5 aus den Fedora-Updates; ein Build
+> mit `--tag 44` ist damit nicht vorgesehen.
 
 ### Abgeleitetes DisplayLink-Image
 
