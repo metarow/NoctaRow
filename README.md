@@ -29,8 +29,8 @@ Betreiber: MetaRow Software UG
 | Pfad | Zweck |
 |---|---|
 | `Containerfile` | Basis-Image-Definition |
-| `Containerfile.displaylink` | abgeleitetes Image `FROM noctarow:44` mit evdi + DisplayLinkManager — nur für den Dozenten-PC, siehe `docs/23-displaylink-evdi-dozenten-pc.md` |
-| `terra.repo` | gevendorte Terra-Repo-Datei (Quelle für Noctalia) |
+| `Containerfile.displaylink` | abgeleitetes Image `FROM noctarow:45` mit evdi + DisplayLinkManager — nur für den Dozenten-PC, siehe `docs/23-displaylink-evdi-dozenten-pc.md` |
+| `terra.repo` | gevendorte Terra-Repo-Datei (Quelle für Noctalia 4; seit Fedora 45 ungenutzt) |
 | `overlay/` | spiegelt das Image 1:1, `COPY overlay/ /` im Build — Sway-Drop-ins, foot-Default, SDDM/vconsole, tmpfiles, Homebrew-Bootstrap (systemd-User-Unit + Skript), Terminal-Shell-Wrapper |
 | `hosts/<name>/` | hostspezifische Overrides (Output, Tastatur, kanshi, Noctalia-Settings), per `noctarow apply-host <name>` — aktuell `yoga920`, `asus-x515ja`, `dozenten-pc` |
 | `scripts/` | noctarow.nu (Build/Test/Push, `build-displaylink` für die abgeleitete Variante) |
@@ -71,7 +71,7 @@ abgeleitete Variante `noctarow to-root --image noctarow-displaylink`.
 ## Wechseln
 
 ```bash
-sudo bootc switch --transport containers-storage localhost/noctarow:44
+sudo bootc switch --transport containers-storage localhost/noctarow:45
 sudo systemctl reboot
 ```
 

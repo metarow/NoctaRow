@@ -82,7 +82,7 @@ export def "noctarow doctor" [] {
 }
 
 # Zeigt, welche Config-Dateien das Basis-Image mitbringt.
-export def "noctarow inspect-base" [tag: string = "44"] {
+export def "noctarow inspect-base" [tag: string = "45"] {
     podman run --rm $"($BASE):($tag)" sh -c '
         echo "=== /usr/share/sway/config.d/"; ls -1 /usr/share/sway/config.d/
         echo "=== /etc/sway/config.d/";       ls -1A /etc/sway/config.d/
@@ -91,7 +91,7 @@ export def "noctarow inspect-base" [tag: string = "44"] {
 }
 
 # Architekturen des Basis-Images.
-export def "noctarow base-arches" [tag: string = "44"] {
+export def "noctarow base-arches" [tag: string = "45"] {
     skopeo inspect --raw $"docker://($BASE):($tag)"
     | from json
     | get manifests
@@ -102,7 +102,7 @@ export def "noctarow base-arches" [tag: string = "44"] {
 
 # Baut das Image für die lokale Architektur. Rootless.
 export def "noctarow build" [
-    --tag (-t): string = "44"       # Fedora-Major als Tag
+    --tag (-t): string = "45"       # Fedora-Major als Tag
     --noctalia-ref: string = "main" # Branch oder Tag von noctalia-shell
     --no-cache
 ] {
@@ -144,7 +144,7 @@ export def "noctarow images" [] {
 # Baut das abgeleitete evdi/DisplayLink-Image fuer den Dozenten-PC.
 # Setzt voraus, dass `localhost/noctarow:<tag>` bereits gebaut ist.
 export def "noctarow build-displaylink" [
-    --tag (-t): string = "44"
+    --tag (-t): string = "45"
     --no-cache
 ] {
     let arch = (oci-arch)
@@ -185,7 +185,7 @@ export def "noctarow build-displaylink" [
 # Betrifft rootless wie rootful, mit und ohne keep-id. bash laeuft, weil es
 # keine File-Caps hat.
 export def "noctarow test-nested" [
-    --tag (-t): string = "44"
+    --tag (-t): string = "45"
     --shell                          # statt sway eine Shell im Container öffnen
     --software                       # Software-Rendering erzwingen (Debug)
 ] {
@@ -242,7 +242,7 @@ export def "noctarow output-check" [] {
 #
 # Achtung: das Image liegt danach ZWEIMAL auf der Platte (~6 GB je Kopie).
 export def "noctarow to-root" [
-    --tag (-t): string = "44"
+    --tag (-t): string = "45"
     --image: string = "noctarow"    # z.B. "noctarow-displaylink"
 ] {
     let lokal = $"localhost/($image):($tag)"
@@ -277,7 +277,7 @@ export def "noctarow to-root" [
 #
 # Laeuft NUR auf ext4 mit shared mounts -- bootc-image-builder braucht
 # Loop-Devices im privilegierten Container. Vorher `noctarow doctor`.
-export def "noctarow disk" [--tag (-t): string = "44"] {
+export def "noctarow disk" [--tag (-t): string = "45"] {
     if not (ist-wsl) {
         error make { msg: "`noctarow disk` ist fuer die WSL-Umgebung gedacht. Auf dem Yoga: `noctarow to-root` + `bootc switch`." }
     }
@@ -316,7 +316,7 @@ export def "noctarow disk" [--tag (-t): string = "44"] {
 
 # Pusht das arch-spezifische Image. Login vorher manuell: `podman login quay.io`
 export def "noctarow push" [
-    --tag (-t): string = "44"
+    --tag (-t): string = "45"
     --image: string = "noctarow"    # z.B. "noctarow-displaylink"
 ] {
     let arch = (oci-arch)
@@ -329,7 +329,7 @@ export def "noctarow push" [
 # Baut die Manifest-List aus den bereits gepushten arch-Images
 # und pusht sie unter dem Sammel-Tag. Nur ausführen, wenn BEIDE
 # Architekturen oben liegen.
-export def "noctarow manifest" [--tag (-t): string = "44"] {
+export def "noctarow manifest" [--tag (-t): string = "45"] {
     let list = $"($IMAGE):($tag)"
 
     do -i { podman manifest rm $list }
@@ -365,11 +365,30 @@ export def "noctarow apply-host" [host: string] {
         print $"($kanshi) → ~/.config/kanshi/config"
     }
 
+    # Noctalia 4 (Images bis Fedora 44)
     let noctalia = $"($dir)/noctalia-settings.json"
     if ($noctalia | path exists) {
         mkdir ~/.config/noctalia
         cp $noctalia ~/.config/noctalia/settings.json
         print $"($noctalia) → ~/.config/noctalia/settings.json"
+    }
+
+    # Noctalia 5 (Images ab Fedora 45)
+    let noctalia5 = $"($dir)/noctalia.toml"
+    if ($noctalia5 | path exists) {
+        mkdir ~/.config/noctalia
+        cp $noctalia5 ~/.config/noctalia/config.toml
+        print $"($noctalia5) → ~/.config/noctalia/config.toml"
+    }
+
+    # Hilfsskripte, die Sway oder Noctalia aufrufen
+    let skripte = (glob $"($dir)/*.sh")
+    if ($skripte | is-not-empty) {
+        mkdir ~/.config/sway/scripts
+        $skripte | each { |f|
+            ^install -m 0755 $f ("~/.config/sway/scripts" | path expand)
+            print $"($f) → ~/.config/sway/scripts/"
+        }
     }
 }
 

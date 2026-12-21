@@ -5,7 +5,7 @@
 > USB3→HDMI) fest angeschlossen. Damit dessen dritter Monitor erscheint,
 > braucht es evdi + `DisplayLinkManager` — das steckt im **abgeleiteten**
 > Image `quay.io/metarow/noctarow-displaylink`, gebaut aus
-> `Containerfile.displaylink` (`FROM noctarow:44`), nicht im Basis-Image.
+> `Containerfile.displaylink` (`FROM noctarow:45`), nicht im Basis-Image.
 > Architekturentscheidung, Diagnose und alle Stolpersteine:
 > [[docs/23-displaylink-evdi-dozenten-pc]].
 >
@@ -13,10 +13,10 @@
 > Geräts. Der Umstieg auf das abgeleitete Image ist ein eigener Schritt:
 >
 >     use scripts/noctarow.nu *
->     noctarow build                       # falls localhost/noctarow:44 fehlt
+>     noctarow build                       # falls localhost/noctarow:45 fehlt
 >     noctarow build-displaylink
 >     noctarow to-root --image noctarow-displaylink
->     sudo bootc switch --transport containers-storage localhost/noctarow-displaylink:44
+>     sudo bootc switch --transport containers-storage localhost/noctarow-displaylink:45
 >     sudo systemctl reboot
 
 Desktop-Board, kein Laptop-Panel — Intel Xeon E3-1200v2-iGPU (`i915`,
@@ -70,7 +70,13 @@ swaymsg -t get_inputs | jq -r '.[] | "\(.identifier)  type=\(.type)"'
 
 - `50-keyboard.conf` → `/etc/sway/config.d/`, verdrängt die gleichnamige
   Default-Datei aus `/usr/share/sway/config.d/` (identisch, siehe oben).
-- `noctalia-settings.json` → `~/.config/noctalia/settings.json`. Enthält
+- `noctalia.toml` → `~/.config/noctalia/config.toml` (Noctalia 5, ab Fedora 45),
+  von Hand aus den v4-Einstellungen übertragen.
+- `displays-on.sh` → `~/.config/sway/scripts/`. Schaltet nach dem Aufwecken alle
+  Monitore ein und fasst nach: Sway 1.12 bekommt den DisplayLink-Monitor im
+  ersten Versuch nicht an (`Backend commit failed`). Aufruf über
+  `resume_command` in `noctalia.toml`.
+- `noctalia-settings.json` → `~/.config/noctalia/settings.json` (nur v4). Enthält
   auch persönlichen Zustand (Wallpaper-Pfad, Farbschema, Pinned Apps) —
   nach jeder Änderung in der Noctalia-UI hier manuell nachziehen, sonst
   überschreibt der nächste `apply-host` sie wieder. Vor jedem Commit kurz

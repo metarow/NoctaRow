@@ -19,14 +19,14 @@
 # Stage 2 spielt nur das fertige Modul + den Daemon ins noctarow-Image --
 # ohne Build-Toolchain und ohne Kernel-Upgrade.
 #
-# Build:  podman build -f Containerfile.displaylink -t localhost/noctarow-displaylink:44 .
-#         (setzt localhost/noctarow:44 voraus, siehe `noctarow build`)
+# Build:  podman build -f Containerfile.displaylink -t localhost/noctarow-displaylink:45 .
+#         (setzt localhost/noctarow:45 voraus, siehe `noctarow build`)
 #
 # Details, Diagnose und die sechs dokumentierten Stolpersteine:
 # docs/displaylink-evdi-sway-atomic-zusammenfassung.md
 # =====================================================================
 
-ARG FEDORA_MAJOR=44
+ARG FEDORA_MAJOR=45
 
 # =====================================================================
 # Stage 1 -- evdi gegen den Image-Kernel bauen
@@ -51,9 +51,11 @@ RUN set -eux; \
     dnf install -y --setopt=tsflags=noscripts displaylink; \
     \
     # Ohne %post fehlt das 'dkms add' -- nachholen.
-    dkms add evdi/1.15.0 || true; \
+    # Version aus dem Paket ableiten, nicht fest verdrahten.
+    EVDI=$(basename /usr/src/evdi-*); EVDI="${EVDI#evdi-}"; \
+    dkms add "evdi/${EVDI}" || true; \
     dkms status; \
-    dkms install evdi/1.15.0 -k "${KVER}"; \
+    dkms install "evdi/${EVDI}" -k "${KVER}"; \
     \
     # Kompression kann .ko oder .ko.xz sein -- nicht auf einen Namen festlegen.
     mkdir -p /out; \
@@ -94,6 +96,10 @@ RUN set -eux; \
     test -n "$PKG"; \
     echo ">>> Paket: $PKG"; \
     \
+    # Ab Fedora 45 lehnt rpm Pakete mit unbekanntem Schluessel ab. Den
+    # Schluessel des COPR importieren, statt die Pruefung abzuschalten.
+    rpm --import https://download.copr.fedorainfracloud.org/results/crashdummy/Displaylink/pubkey.gpg; \
+    rpm -K "$PKG"; \
     rpm -i --nodeps --noscripts "$PKG"; \
     rm -rf /tmp/dl; \
     \
