@@ -48,7 +48,7 @@ Betreiber: MetaRow Software UG
   System-Default komplett (schwarzer Bildschirm).
 - **Skalierung:** Der Image-Default ist bewusst konservativ `output * scale 1`,
   damit unbekannte Hardware startet. Abweichungen sind hostspezifisch und
-  liegen in `hosts/<name>/70-output.conf`, etwa `scale 1.5` auf dem 4K-Yoga
+  liegen in `hosts/<name>/70-output.conf`, etwa `scale 1.5` auf dem Yoga
   und `scale 1.3` auf dem ASUS. Hintergrund: `docs/05-hidpi-und-monitore.md`.
 
 ## Bauen (auf der Zielmaschine selbst, Nushell)

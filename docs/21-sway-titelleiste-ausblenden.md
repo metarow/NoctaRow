@@ -78,7 +78,7 @@ hide_edge_borders smart
 smart_borders on
 ```
 
-Werte für den Yoga-Output (4K/HiDPI) noch nicht gemessen — vor Aufnahme ins
+Werte für den Yoga-Output (`scale 1.5`) noch nicht gemessen — vor Aufnahme ins
 Image auf der Zielhardware prüfen.
 
 ---
@@ -150,7 +150,7 @@ gilt das layered-include-Schema:
       #    default_floating_border pixel 2
       ```
 - [ ] Border-Wirkung (`pixel 2` vs. `none`) auf Yoga 920 live sichten
-- [ ] `hide_edge_borders smart` / `smart_borders on` auf 4K-Output prüfen
+- [ ] `hide_edge_borders smart` / `smart_borders on` auf dem Yoga prüfen
 - [ ] Zusammenspiel mit `workspace_layout tabbed` in der Praxis bewerten
 
 ---

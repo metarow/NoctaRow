@@ -344,7 +344,7 @@ Der Switch ist inzwischen vollzogen (ASUS 2026-08-25, Dozenten-PC
   verifiziert, `lint` läuft als letzter Schritt in beiden Containerfiles
 - [x] ~~**`scale 1.5` vs. `scale 2`**~~ — geklärt: `scale 2` war ganzzahlig, aber
   Noctalia/Panels wirkten damit doppelt so groß. `scale 1.5` als **Host-Override**
-  für den 4K-Yoga gesetzt, der Image-Default bleibt `output * scale 1`.
+  für das Yoga gesetzt, der Image-Default bleibt `output * scale 1`.
 - [ ] **`I3 event socket disconnected` nach ~6 s** — genau die IPC-Verbindung des
   Workspace-Indikators. Container-Artefakt oder echt? Jetzt auf Hardware messbar.
 - [ ] **`failed to parse config file`** nach kanshis `Found config *` — Urheber via

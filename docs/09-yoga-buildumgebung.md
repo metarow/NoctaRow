@@ -898,7 +898,7 @@ Stand 2026-09-15 nachgezogen. Diese Note ist ein Session-Protokoll vom
       mit, `matugen`/`cliphist` kommen als Weak Dependencies von
       `noctalia-legacy`, siehe [[docs/24-noctarow-noctalia-handover#4.3]]
 - [x] **`scale 2` oder `scale 1.5`?** — aufgelöst: Image-Default ist
-      `output * scale 1`, `scale 1.5` ist ein **Host-Override** des 4K-Yoga
+      `output * scale 1`, `scale 1.5` ist ein **Host-Override** des Yoga
 - [x] **rootless oder rootful?** — rootless, Brücke ist `podman save | sudo
       podman load` alias `noctarow to-root` (steht oben in Schritt 7)
 - [x] swaybar vs. waybar — geklärt: `bar { swaybar_command waybar }`, also

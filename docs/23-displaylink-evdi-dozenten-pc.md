@@ -153,7 +153,7 @@ Alle grün → Switch, Reboot, `swaymsg -t get_outputs` → dritter Monitor.
 
 > [!important] Abgeleitetes Image statt Basis-Image
 > Vier Gründe:
-> 1. **Nur der Dozenten-PC** hat den DisplayLink-Adapter – die Yoga (4K-Laptop) braucht ihn nicht.
+> 1. **Nur der Dozenten-PC** hat den DisplayLink-Adapter – die Yoga (Laptop) braucht ihn nicht.
 > 2. Die evdi-Stage **darf nicht gecacht werden** (Kernel-Drift) → baut bei jedem Base-Update komplett neu → dauerhafte CI-Steuer.
 > 3. **Fehlerisolation** – Noctalia (reine Repo-Pakete) und evdi (Kernel-gekoppelt, Drittanbieter) getrennt einführen.
 > 4. **aarch64-Killer:** Ob `crashdummy/Displaylink` für arm64 baut, ist offen. Im gemeinsamen Basis-Containerfile würde ein fehlender arm64-Build einen **künftigen aarch64-Zweig blockieren**, sollte je eine solche Plattform dazukommen (siehe [[docs/04-quay-veroeffentlichung#Multi-Arch: aktuell zurückgestellt]]).

@@ -84,7 +84,7 @@ noctarow/
 │           ├── homebrew-bootstrap.sh   # Installer + nushell/helix via brew
 │           └── terminal-shell          # Wrapper: nu aus brew, sonst bash
 ├── hosts/                      # maschinenspezifisch → /etc/sway/config.d/, per `noctarow apply-host <name>`
-│   ├── yoga920/                # 4K-Laptop, scale 1.5, kanshi-Profile
+│   ├── yoga920/                # Laptop, scale 1.5, kanshi-Profile
 │   ├── asus-x515ja/            # 15,6" FHD, scale 1.3
 │   └── dozenten-pc/            # Desktop, DisplayLink -> laeuft auf noctarow-displaylink
 ├── scripts/

@@ -16,22 +16,20 @@ Bei Wayland-nativen Anwendungen ist fraktional inzwischen sauber (via
 `wp_fractional_scale_v1`). In einer Schulungsumgebung mit LibreOffice, Zoom,
 Legacy-Java-Tools ist XWayland aber garantiert im Spiel.
 
-`scale 2` auf dem Yoga 920 ist zwar ganzzahlig (3840×2160 → 1920×1080
-logisch), aber in der Praxis zu grob: Panels/Widgets — insbesondere
-Noctalia — wirken doppelt so groß wie gewollt. Deshalb `scale 1.5`
-(→ 2560×1440 logisch) als Kompromiss, XWayland-Unschärfe bewusst
+Das Yoga 920 hat ein Full-HD-Panel (die frühere 4K-Annahme war falsch).
+Mit `scale 1.5` (→ 1280×720 logisch) ist es auf 13,9" gut lesbar,
+`scale 1.25` war zu klein. Die XWayland-Unschärfe ist bewusst
 akzeptiert.
 
 | Panel | Auflösung | Empfehlung | Logisch |
 |---|---|---|---|
-| Yoga 920, 4K | 3840×2160 @ 13,9" | `scale 1.5` | 2560×1440 |
-| Yoga 920, FHD | 1920×1080 @ 13,9" | `scale 1` | 1920×1080 |
+| Yoga 920 | 1920×1080 @ 13,9" | `scale 1.5` | 1280×720 |
 | Beamer | 1920×1080 | `scale 1` | 1920×1080 |
 | Externer 27" WQHD | 2560×1440 | `scale 1` | 2560×1440 |
 
-> [!note] scale 2 als Rückweg
+> [!note] scale 1 als Rückweg
 > Ganzzahlig und ohne XWayland-Unschärfe, logische Größe entspricht exakt
-> dem, was ein Beamer liefert. Kommt wieder infrage, falls eine
+> dem, was ein Beamer liefert, auf 13,9" aber klein. Kommt wieder infrage, falls eine
 > Schulungsflotte mit viel Legacy-XWayland-Software Ziel wird (siehe
 > README).
 
@@ -115,17 +113,17 @@ Statisch in der Sway-Config zu skalieren funktioniert nur, solange sich nichts
 
 ```
 profile mobil {
-    output eDP-1 enable mode 3840x2160 position 0,0 scale 1.5
+    output eDP-1 enable position 0,0 scale 1.5
 }
 
 profile beamer {
-    output eDP-1  enable mode 3840x2160 position 0,0    scale 1.5
-    output HDMI-A-1 enable mode 1920x1080 position 1920,0 scale 1
+    output eDP-1 enable position 0,0 scale 1.5
+    output HDMI-A-1 enable mode 1920x1080 position 1280,0 scale 1
 }
 
-profile dock {
-    output eDP-1 disable
-    output DP-1  enable mode 2560x1440 position 0,0 scale 1
+profile schreibtisch {
+    output "Ancor Communications Inc ASUS MX299 *" enable mode 2560x1080 position 0,0 scale 1
+    output eDP-1 enable position 640,1080 scale 1.5
 }
 ```
 
