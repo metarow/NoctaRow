@@ -10,12 +10,36 @@ builtin = "Catppuccin"
 
 [bar.default]
 position = "top"
+# Full width, slightly thinner than the default (34)
+thickness = 28
+margin_ends = 0
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
 start = ["launcher"]
 center = ["clock"]
-end = ["tray", "notifications", "battery", "volume", "brightness", "control-center"]
+end = ["control-center"]
+
+# Rocket instead of the magnifier, as in v4
+[widget.launcher]
+type = "launcher"
+glyph = "rocket"
+
+# Clock in the center: time, weekday and date (L = use the system locale)
+[widget.clock]
+type = "clock"
+format = "{:L%H:%M  ·  %A, %d.%m.%Y}"
 
 [dock]
 enabled = true
+# Slightly smaller than the default (48)
+icon_size = 40
+# Only running apps, only those on the dock's monitor
+pinned = []
+show_running = true
+active_monitor_only = true
 
 [idle.behavior.lock]
 enabled = true
@@ -33,6 +57,14 @@ resume_command = "$HOME/.config/sway/scripts/displays-on.sh"
 enabled = true
 timeout = 1800
 action = "lock_and_suspend"
+
+# Control center (owl menu): top right under the bar, narrower than the default (700)
+[shell.panel]
+control_center_placement = "floating"
+control_center_position = "top_right"
+
+[control_center]
+width = 560
 
 [shell.session]
 grid = true
