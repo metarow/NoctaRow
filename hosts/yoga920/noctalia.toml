@@ -1,0 +1,96 @@
+# Noctalia 5 on the Yoga 920, carried over by hand from the v4 settings
+# (noctalia-settings.json). Goes to ~/.config/noctalia/config.toml.
+# Changes made in the settings window are stored separately in
+# ~/.local/state/noctalia/settings.toml and take precedence.
+
+[theme]
+mode = "dark"
+source = "builtin"
+builtin = "Noctalia"
+
+[bar.default]
+position = "top"
+# Full width without rounded corners, as in v4
+margin_ends = 0
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+start = ["launcher"]
+center = ["clock"]
+end = ["tray", "notifications", "battery", "volume", "brightness", "control-center"]
+
+[widget.launcher]
+type = "launcher"
+glyph = "rocket"
+
+# Time, weekday and date (L = use the system locale)
+[widget.clock]
+type = "clock"
+format = "{:L%H:%M  ·  %A, %d.%m.%Y}"
+
+[dock]
+enabled = true
+icon_size = 40
+# Only running apps, only those on the dock's monitor
+pinned = []
+show_running = true
+active_monitor_only = true
+
+[idle]
+behavior_order = ["lock", "screen-off", "suspend-on-battery"]
+
+[idle.behavior.lock]
+enabled = true
+timeout = 300
+action = "lock"
+
+[idle.behavior.screen-off]
+enabled = true
+timeout = 360
+action = "screen_off"
+
+# Suspend only when running on battery; the screen is locked before suspend
+# by default (lockscreen.lock_before_suspend).
+[idle.behavior.suspend-on-battery]
+enabled = true
+timeout = 1800
+action = "command"
+command = "[ \"$(cat /sys/class/power_supply/ADP1/online)\" = 0 ] && systemctl suspend"
+
+[battery]
+warning_threshold = 20
+
+[weather]
+enabled = false
+
+# Everything is configured here, so skip the first-start wizard
+[shell]
+setup_wizard_enabled = false
+
+# Control center: top right under the bar, narrower than the default (700)
+[shell.panel]
+control_center_placement = "floating"
+control_center_position = "top_right"
+
+[control_center]
+width = 560
+
+[shell.session]
+grid = true
+
+[shell.launcher]
+app_grid = true
+compact = true
+pinned = [
+  "org.mozilla.thunderbird_esr",
+  "org.gnome.baobab",
+  "com.nextcloud.desktopclient.nextcloud",
+  "md.obsidian.Obsidian",
+  "thunar",
+  "org.mozilla.firefox",
+  "io.github.kolunmi.Bazaar",
+  "com.rioterm.Rio",
+  "com.google.Chrome",
+]
