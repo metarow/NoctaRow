@@ -1,4 +1,4 @@
-# Lenovo Yoga 920, 4K-Panel.
+# Lenovo Yoga 920, Full-HD-Panel (1920x1080, logisch 1280x720).
 # Ersetzt die Image-Vorgabe /etc/noctalia-greeter/greeter.toml vollstaendig.
 
 [session]
