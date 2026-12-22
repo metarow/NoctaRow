@@ -72,6 +72,8 @@ swaymsg -t get_inputs | jq -r '.[] | "\(.identifier)  type=\(.type)"'
   Default-Datei aus `/usr/share/sway/config.d/` (identisch, siehe oben).
 - `noctalia.toml` → `~/.config/noctalia/config.toml` (Noctalia 5, ab Fedora 45),
   von Hand aus den v4-Einstellungen übertragen.
+- `greeter.toml` → `/etc/noctalia-greeter/`: Monitore im Anmeldebildschirm wie unter Sway.
+  Siehe [[docs/05-hidpi-und-monitore#Der Login-Screen]].
 - `displays-on.sh` → `~/.config/sway/scripts/`. Schaltet nach dem Aufwecken alle
   Monitore ein und fasst nach: Sway 1.12 bekommt den DisplayLink-Monitor im
   ersten Versuch nicht an (`Backend commit failed`). Aufruf über

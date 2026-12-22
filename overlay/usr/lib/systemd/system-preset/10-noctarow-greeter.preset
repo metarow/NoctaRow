@@ -1,0 +1,4 @@
+# Fedora schaltet per Preset sddm ein. Bei einer Neuinstallation wuerden die
+# Presets sonst den Wechsel auf greetd rueckgaengig machen.
+disable sddm.service
+enable greetd.service

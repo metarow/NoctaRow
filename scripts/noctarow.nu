@@ -379,6 +379,13 @@ export def "noctarow apply-host" [host: string] {
         print $"($noctalia5) → ~/.config/noctalia/config.toml"
     }
 
+    # Anmeldebildschirm; wirkt beim naechsten Start des Greeters
+    let greeter = $"($dir)/greeter.toml"
+    if ($greeter | path exists) {
+        sudo install -D -m 0644 $greeter /etc/noctalia-greeter/greeter.toml
+        print $"($greeter) → /etc/noctalia-greeter/greeter.toml"
+    }
+
     # Hilfsskripte, die Sway oder Noctalia aufrufen
     let skripte = (glob $"($dir)/*.sh")
     if ($skripte | is-not-empty) {

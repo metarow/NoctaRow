@@ -1,0 +1,19 @@
+# ASUS VivoBook X515JA, 15,6 Zoll FHD.
+# Ersetzt die Image-Vorgabe /etc/noctalia-greeter/greeter.toml vollstaendig.
+
+[session]
+default = "Sway"
+
+[keyboard]
+layout = "de"
+variant = "nodeadkeys"
+
+[cursor]
+theme = "Adwaita"
+size = 24
+
+[output]
+scales = "eDP-1:1.3"
+
+[idle]
+timeout = 300

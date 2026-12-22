@@ -1,0 +1,17 @@
+# Noctarow: Vorgabe fuer den Anmeldebildschirm.
+#
+# tmpfiles verlinkt diese Datei nach /var/lib/noctalia-greeter/greeter.toml.
+# Maschinenspezifisch: hosts/<name>/greeter.toml ersetzt sie vollstaendig
+# (`noctarow apply-host`). Was hier steht, hat Vorrang vor "Sync Now" in
+# Noctalia; Farben und Hintergrund fehlen deshalb absichtlich.
+
+[session]
+default = "Sway"
+
+[keyboard]
+layout = "de"
+variant = "nodeadkeys"
+
+[cursor]
+theme = "Adwaita"
+size = 24

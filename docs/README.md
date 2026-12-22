@@ -63,16 +63,21 @@ noctarow/
 ├── Containerfile               # Basis-Image; COPY overlay/ / -- spiegelt das Image 1:1
 ├── Containerfile.displaylink   # abgeleitet FROM noctarow:45, evdi + DisplayLinkManager (nur Dozenten-PC)
 ├── overlay/
-│   ├── etc/xdg/foot/foot.ini           # shell=Terminal-Wrapper, font erhalten
+│   ├── etc/
+│   │   ├── greetd/config.toml          # greetd startet den Noctalia Greeter
+│   │   ├── noctalia-greeter/greeter.toml   # Vorgabe Anmeldebildschirm
+│   │   └── xdg/foot/foot.ini           # shell=Terminal-Wrapper, font erhalten
 │   └── usr/
 │       ├── share/
 │       │   ├── sway/config.d/          # 30-borders … 95-noctalia
 │       │   └── noctarow/environment.noctarow   # wird an /etc/sway/environment angehaengt
 │       ├── lib/
-│       │   ├── sddm/sddm.conf.d/10-noctarow.conf
+│       │   ├── environment.d/10-path.conf  # PATH der Sitzung (~/.local/bin, Homebrew)
+│       │   ├── sddm/sddm.conf.d/10-noctarow.conf   # nur noch fuer den Rueckweg
 │       │   ├── vconsole.conf.noctarow  # Quelle fuer tmpfiles-Typ C
 │       │   ├── tmpfiles.d/
 │       │   │   ├── noctarow.conf       # First-Boot-Auslieferung User-Config
+│       │   │   ├── noctarow-greeter.conf   # Zustand von greetd und Greeter in /var
 │       │   │   └── homebrew.conf       # /var/home/linuxbrew vorab, User-owned
 │       │   └── systemd/user/homebrew-bootstrap.service
 │       └── libexec/noctarow/

@@ -48,6 +48,8 @@ Vollständiger Ablauf inkl. Entscheidungslogik (Override nötig oder nicht):
 
 - `*.conf` → `/etc/sway/config.d/`, verdrängt die gleichnamigen Defaults
   aus `/usr/share/sway/config.d/`.
+- `greeter.toml` → `/etc/noctalia-greeter/`: Skalierung 1.3, Bildschirm nach 5 Minuten aus.
+  Siehe [[docs/05-hidpi-und-monitore#Der Login-Screen]].
 - `noctalia-settings.json` → `~/.config/noctalia/settings.json`. Enthält
   auch persönlichen Zustand (Wallpaper-Pfad, Farbschema, Pinned Apps) --
   nach jeder Änderung in der Noctalia-UI hier manuell nachziehen, sonst

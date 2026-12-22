@@ -14,6 +14,8 @@ Ausgabename ermitteln:
 - `*.conf` → `/etc/sway/config.d/`, verdraengt die gleichnamigen Defaults
   aus `/usr/share/sway/config.d/`.
 - `kanshi-config` → `~/.config/kanshi/config`.
+- `greeter.toml` → `/etc/noctalia-greeter/`: Skalierung 1.5, Bildschirm nach 5 Minuten aus.
+  Siehe [[docs/05-hidpi-und-monitore#Der Login-Screen]].
 - `noctalia-settings.json` → `~/.config/noctalia/settings.json`. Enthaelt
   auch persoenlichen Zustand (Wallpaper-Pfad, Farbschema, Pinned Apps) —
   nach jeder Aenderung in der Noctalia-UI hier manuell nachziehen, sonst

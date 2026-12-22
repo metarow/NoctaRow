@@ -143,28 +143,56 @@ angeschlossenen Ausgänge.
 
 ## Der Login-Screen
 
-SDDM läuft **vor** der Sway-Session. Weder das Sway-Drop-in noch
-`~/.config/kanshi/config` wirken dort.
+Der Noctalia Greeter läuft unter `greetd` **vor** der Sway-Session. Weder das
+Sway-Drop-in noch `~/.config/kanshi/config` wirken dort. (Bis Dezember 2026 war
+es SDDM; das Paket ist als Rückweg noch im Image.)
 
-Das Image liefert `/usr/lib/sddm/sddm.conf.d/10-noctarow.conf`:
+| Datei | Zweck |
+|---|---|
+| `/etc/greetd/config.toml` | startet `noctalia-greeter-session` als Benutzer `greetd` |
+| `/etc/noctalia-greeter/greeter.toml` | Sitzung, Tastatur, Mauszeiger, Monitore |
+| `/var/lib/noctalia-greeter/greeter.toml` | Link auf die Datei darüber, per tmpfiles |
+| `/var/lib/noctalia-greeter/sync.toml` | schreibt `noctalia msg greeter-sync`; `greeter.toml` hat Vorrang |
 
-```ini
-[Wayland]
-EnableHiDPI=true
+Ohne Vorgabe ordnet der Greeter Monitore nach Anschlussnamen an. Anordnung und
+Skalierung stehen je Rechner in `hosts/<name>/greeter.toml`, und
+`noctarow apply-host <name>` kopiert sie nach `/etc/noctalia-greeter/`. Die
+Datei ersetzt die Image-Vorgabe vollständig, sie wird nicht zusammengeführt.
+Positionen sind logische Pixel, also nach der Skalierung:
 
-[X11]
-EnableHiDPI=true
+```toml
+[output]
+layout = "VGA-1:0,0; HDMI-A-1:1280,0; DVI-I-1:2560,0"
+scales = "VGA-1:1.5; HDMI-A-1:1.5; DVI-I-1:1.5"
 ```
 
-> [!note] EnableHiDPI ist grob
-> Es verdoppelt bei hoher DPI, es skaliert nicht fein. Für ein 4K-13,9"-Panel
-> ist das genau richtig; für ein 1440p-27"-Display ist es zu viel. Falls du
-> gemischte Hardware hast, gehört die Datei nach `/etc/sddm.conf.d/` und wird
-> pro Maschine ausgeliefert.
+Hintergrund und Farben kommen aus Noctalia. Nach jeder Änderung neu kopieren
+(fragt nach dem Admin-Passwort, sichtbar beim nächsten Anmelden):
+
+```bash
+noctalia msg greeter-sync
+```
+
+In den Einstellungen von Noctalia 5.8.0 fehlte die Gruppe „Greeter" auf dem
+Dozenten-PC, Ursache ungeklärt; der Befehl funktioniert unabhängig davon.
+
+> [!warning] greetd liest `~/.bash_profile` nicht
+> SDDM startete die Sitzung über eine Login-Shell, `greetd` liest nur
+> `/etc/profile` und `~/.profile`. Den `PATH` setzt deshalb
+> `/usr/lib/environment.d/10-path.conf`.
+
+**Zurück zu SDDM** (notfalls im TTY, `Strg+Alt+F3`):
+
+```bash
+sudo systemctl disable greetd
+sudo systemctl enable --force sddm
+sudo systemctl reboot
+```
 
 ### Tastatur im Login-Screen
 
-Kommt nicht aus Sway, sondern aus `/etc/vconsole.conf`. Das Image liefert eine
+Der Greeter nimmt `[keyboard]` aus der `greeter.toml` (`de`, `nodeadkeys`). Die
+`KEYMAP` aus `/etc/vconsole.conf` gilt nur für das TTY. Das Image liefert dafür eine
 Vorlage, die `systemd-tmpfiles` beim ersten Boot nach `/etc` kopiert **falls
 dort noch keine liegt** (Typ `C` überschreibt nie):
 
@@ -181,14 +209,14 @@ sudo localectl set-x11-keymap de "" nodeadkeys
 ```
 
 `set-x11-keymap` schreibt `/etc/X11/xorg.conf.d/00-keyboard.conf`. Sway liest
-das nicht — aber SDDMs X11-Greeter schon, und es ist die Quelle, aus der die
+das nicht, der Noctalia Greeter nur ohne eigenes `[keyboard]`. Außerdem ist es die Quelle, aus der die
 `locale1`-Brücke schöpfen würde, falls du sie später doch einsetzt.
 
 > [!important] Drei Orte, eine Belegung
 > | Ort | Quelle |
 > |---|---|
 > | TTY | `/etc/vconsole.conf` |
-> | SDDM-Greeter | `localectl` / `00-keyboard.conf` |
+> | Greeter | `/etc/noctalia-greeter/greeter.toml` |
 > | Sway-Session | `/usr/share/sway/config.d/50-keyboard.conf` |
 >
 > Alle drei müssen übereinstimmen. Sie tun es nicht von allein.
