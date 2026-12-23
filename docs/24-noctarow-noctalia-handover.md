@@ -227,11 +227,14 @@ v5:
 - Konfiguration in `~/.config/noctalia/config.toml`, im Repo als
   `hosts/<name>/noctalia.toml`. Die v4-Einstellungen müssen von Hand
   übertragen werden
-- Die Leiste ist für alle Rechner gleich und kommt aus dem Image:
+- Leiste und Dock sind für alle Rechner gleich und kommen aus dem Image:
   `/etc/xdg/noctalia/config.toml` (`overlay/etc/xdg/noctalia/`). Noctalia
   liest sie vor `~/.config/noctalia/`, die Datei je Rechner enthält nur
   Abweichungen. Die gekürzten Dateien erst mit einem Image einspielen, das
   die Vorgabe enthält, sonst erscheint die Standardleiste
+- Dock: `active_monitor_only = true` blendet unter Sway auch Programme auf
+  verdeckten Workspaces aus (5.8.0). Deshalb sammelt das Dock alle Programme
+  und erscheint nur auf einem Monitor (`[dock.monitor.<name>]`)
 - Sperre und Bildschirm-aus bei Inaktivität sind ab Werk aus und müssen dort
   unter `[idle.behavior.*]` eingeschaltet werden
 

@@ -68,7 +68,7 @@ noctarow/
 │   │   ├── noctalia-greeter/greeter.toml   # Vorgabe Anmeldebildschirm
 │   │   └── xdg/
 │   │       ├── foot/foot.ini           # shell=Terminal-Wrapper, font erhalten
-│   │       └── noctalia/config.toml    # gemeinsame Leiste aller Rechner
+│   │       └── noctalia/config.toml    # gemeinsame Leiste und Dock aller Rechner
 │   └── usr/
 │       ├── share/
 │       │   ├── sway/config.d/          # 30-borders … 95-noctalia

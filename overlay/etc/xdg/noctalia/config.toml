@@ -1,4 +1,4 @@
-# Noctalia 5: shared bar for all machines.
+# Noctalia 5: shared bar and dock for all machines.
 # Loaded before ~/.config/noctalia/*.toml; values set there win. Machine
 # specific differences belong in hosts/<name>/noctalia.toml.
 
@@ -36,3 +36,18 @@ drawer = true
 type = "battery"
 show_label = false
 hide_when_plugged = true
+
+# Running apps of all monitors and workspaces. active_monitor_only would also
+# hide apps on invisible Sway workspaces (Noctalia 5.8.0). Which monitor shows
+# the dock is set in hosts/<name>/noctalia.toml.
+[dock]
+enabled = true
+# About half the height it had with 40 px icons and default padding;
+# Noctalia adds 12 px around each icon, item_spacing cannot go below 0.
+icon_size = 22
+cross_axis_padding = 0
+main_axis_padding = 8
+item_spacing = 0
+pinned = []
+show_running = true
+active_monitor_only = false

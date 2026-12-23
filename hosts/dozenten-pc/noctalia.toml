@@ -13,13 +13,9 @@ builtin = "Catppuccin"
 [bar.default]
 thickness = 28
 
+# Dock settings come from the image, too. Until the main monitor is chosen:
+# one dock per monitor with the apps of its visible workspace.
 [dock]
-enabled = true
-# Slightly smaller than the default (48)
-icon_size = 40
-# Only running apps, only those on the dock's monitor
-pinned = []
-show_running = true
 active_monitor_only = true
 
 [idle.behavior.lock]

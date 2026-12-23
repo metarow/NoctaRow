@@ -10,13 +10,12 @@ builtin = "Noctalia"
 
 # The bar comes from the image: /etc/xdg/noctalia/config.toml
 
+# Dock settings come from the image, too. Shown on the laptop display only.
 [dock]
+enabled = false
+
+[dock.monitor.eDP-1]
 enabled = true
-icon_size = 40
-# Only running apps, only those on the dock's monitor
-pinned = []
-show_running = true
-active_monitor_only = true
 
 # Idle handling was switched off in v4 on this machine; same values as on
 # the Yoga 920.
