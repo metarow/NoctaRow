@@ -50,7 +50,11 @@ Vollständiger Ablauf inkl. Entscheidungslogik (Override nötig oder nicht):
   aus `/usr/share/sway/config.d/`.
 - `greeter.toml` → `/etc/noctalia-greeter/`: Skalierung 1.3, Bildschirm nach 5 Minuten aus.
   Siehe [[docs/05-hidpi-und-monitore#Der Login-Screen]].
-- `noctalia-settings.json` → `~/.config/noctalia/settings.json`. Enthält
+- `noctalia.toml` → `~/.config/noctalia/config.toml` (Noctalia 5, ab Fedora 45),
+  von Hand aus den v4-Einstellungen auf dem Rechner übertragen. Leerlauf wie
+  auf dem Yoga 920 (unter v4 war er hier aus), Netzteil heißt hier `AC0`.
+- `noctalia-settings.json` → `~/.config/noctalia/settings.json` (nur v4;
+  älter als der Stand auf dem Rechner). Enthält
   auch persönlichen Zustand (Wallpaper-Pfad, Farbschema, Pinned Apps) --
   nach jeder Änderung in der Noctalia-UI hier manuell nachziehen, sonst
   überschreibt der nächste `apply-host` sie wieder.
