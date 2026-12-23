@@ -33,8 +33,8 @@ noctarow build --no-cache           # ohne Layer-Cache
 
 Das Ergebnis trägt zwei Tags:
 
-- `quay.io/metarow/noctarow:45-amd64` — für den Push
-- `localhost/noctarow:45` — für den lokalen Test
+- `localhost/noctarow:45` — für den Test und für `noctarow release`
+- `quay.io/metarow/noctarow:45-amd64` — nur für Multi-Arch
 
 > [!info] `--tag` wählt die Fedora-Version
 > Beide Containerfiles werten `FEDORA_MAJOR` aus, Standard ist 45. Der
