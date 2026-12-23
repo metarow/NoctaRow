@@ -8,29 +8,10 @@ mode = "dark"
 source = "builtin"
 builtin = "Catppuccin"
 
+# The bar comes from the image: /etc/xdg/noctalia/config.toml
+# Only the difference: slightly thinner than the default (34)
 [bar.default]
-position = "top"
-# Full width, slightly thinner than the default (34)
 thickness = 28
-margin_ends = 0
-radius = 0
-radius_top_left = 0
-radius_top_right = 0
-radius_bottom_left = 0
-radius_bottom_right = 0
-start = ["launcher"]
-center = ["clock"]
-end = ["control-center"]
-
-# Rocket instead of the magnifier, as in v4
-[widget.launcher]
-type = "launcher"
-glyph = "rocket"
-
-# Clock in the center: time, weekday and date (L = use the system locale)
-[widget.clock]
-type = "clock"
-format = "{:L%H:%M  ·  %A, %d.%m.%Y}"
 
 [dock]
 enabled = true

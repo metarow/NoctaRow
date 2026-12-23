@@ -1,0 +1,38 @@
+# Noctalia 5: shared bar for all machines.
+# Loaded before ~/.config/noctalia/*.toml; values set there win. Machine
+# specific differences belong in hosts/<name>/noctalia.toml.
+
+[bar.default]
+position = "top"
+# Full width without rounded corners, as in v4
+margin_ends = 0
+radius = 0
+radius_top_left = 0
+radius_top_right = 0
+radius_bottom_left = 0
+radius_bottom_right = 0
+start = ["launcher"]
+center = ["clock"]
+# Volume, brightness and notifications are in the control center (owl)
+end = ["tray", "battery", "control-center"]
+
+# Rocket instead of the magnifier, as in v4
+[widget.launcher]
+type = "launcher"
+glyph = "rocket"
+
+# Time, weekday and date (L = use the system locale)
+[widget.clock]
+type = "clock"
+format = "{:L%H:%M  ·  %A, %d.%m.%Y}"
+
+# Tray icons are collapsed behind an arrow
+[widget.tray]
+type = "tray"
+drawer = true
+
+# Only visible when running on battery; hidden on machines without one
+[widget.battery]
+type = "battery"
+show_label = false
+hide_when_plugged = true

@@ -227,6 +227,11 @@ v5:
 - Konfiguration in `~/.config/noctalia/config.toml`, im Repo als
   `hosts/<name>/noctalia.toml`. Die v4-Einstellungen müssen von Hand
   übertragen werden
+- Die Leiste ist für alle Rechner gleich und kommt aus dem Image:
+  `/etc/xdg/noctalia/config.toml` (`overlay/etc/xdg/noctalia/`). Noctalia
+  liest sie vor `~/.config/noctalia/`, die Datei je Rechner enthält nur
+  Abweichungen. Die gekürzten Dateien erst mit einem Image einspielen, das
+  die Vorgabe enthält, sonst erscheint die Standardleiste
 - Sperre und Bildschirm-aus bei Inaktivität sind ab Werk aus und müssen dort
   unter `[idle.behavior.*]` eingeschaltet werden
 

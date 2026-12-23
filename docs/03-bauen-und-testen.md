@@ -95,7 +95,8 @@ Steht dort `German (no dead keys)`, trägt die Drop-in-Kette.
 - `keyboard-check` meldet das deutsche Layout
 - **Noctalia schreibt nicht nach `/usr`** — dort ist auf bootc read-only
 
-Zum letzten Punkt: Noctalia 5 liest `~/.config/noctalia/config.toml` und legt
+Zum letzten Punkt: Noctalia 5 liest erst `/etc/xdg/noctalia/config.toml`
+(gemeinsame Leiste), dann `~/.config/noctalia/config.toml`, und legt
 Änderungen aus dem Einstellungsfenster in
 `~/.local/state/noctalia/settings.toml` ab. Schreibversuche nach `/usr` wären
 ein Fehler.
