@@ -324,6 +324,46 @@ export def "noctarow push" [
     podman push $full
 }
 
+# Veroeffentlicht das lokal gebaute Basis-Image unter zwei Tags:
+# `<tag>` (neuester Build) und `<tag>.<stand>` (fester Stand).
+# `stable` bleibt unberuehrt, dafuer gibt es `noctarow promote`.
+export def "noctarow release" [
+    --tag (-t): string = "45"
+    --stand: string = ""            # Standard: heutiges Datum, z.B. 20261223
+] {
+    let lokal = $"localhost/noctarow:($tag)"
+    if (^podman image exists $lokal | complete | get exit_code) != 0 {
+        error make { msg: $"($lokal) fehlt -- erst `noctarow build --tag ($tag)`." }
+    }
+
+    let stand = if ($stand | is-empty) { date now | format date "%Y%m%d" } else { $stand }
+    let fest = $"($tag).($stand)"
+
+    # Ein fester Stand wird nie ueberschrieben. Scheitert die Abfrage, wird
+    # abgebrochen statt angenommen, dass der Tag frei ist.
+    let tags = (^skopeo list-tags $"docker://($IMAGE)" | from json | get Tags)
+    if $fest in $tags {
+        error make { msg: $"($IMAGE):($fest) gibt es schon. Anderen Stand angeben, z.B. --stand ($stand).1" }
+    }
+
+    for ziel in [$fest $tag] {
+        print $"(ansi yellow)Push: ($IMAGE):($ziel)(ansi reset)"
+        ^podman push $lokal $"docker://($IMAGE):($ziel)"
+    }
+
+    print $"(ansi green)veroeffentlicht.(ansi reset) Nach dem Test: noctarow promote ($fest)"
+}
+
+# Setzt `stable` auf einen festen, geprueften Stand, z.B. 45.20261223.
+# Die Notebooks folgen `stable`. Zurueck geht es mit einem aelteren Stand.
+export def "noctarow promote" [fest: string] {
+    if not ($fest =~ '^\d+\.\d{8}') {
+        error make { msg: $"Fester Stand erwartet, z.B. 45.20261223 -- nicht ($fest)." }
+    }
+    ^skopeo copy $"docker://($IMAGE):($fest)" $"docker://($IMAGE):stable"
+    print $"(ansi green)stable zeigt jetzt auf(ansi reset) ($fest)"
+}
+
 # Baut die Manifest-List aus den bereits gepushten arch-Images
 # und pusht sie unter dem Sammel-Tag. Nur ausführen, wenn BEIDE
 # Architekturen oben liegen.
@@ -340,62 +380,10 @@ export def "noctarow manifest" [--tag (-t): string = "45"] {
     skopeo inspect --raw $"docker://($list)" | from json | get manifests | select platform.architecture
 }
 
-# --- Host-Overrides ---------------------------------------------------------
-
-# Kopiert maschinenspezifische Drop-ins nach /etc/sway/config.d/.
-# Auf dem Zielrechner ausführen, nicht im Image.
-export def "noctarow apply-host" [host: string] {
-    let dir = $"hosts/($host)"
-    if not ($dir | path exists) {
-        error make { msg: $"Kein Host-Verzeichnis: ($dir)" }
-    }
-
-    ls $"($dir)/*.conf" | get name | each { |f|
-        let ziel = $"/etc/sway/config.d/($f | path basename)"
-        print $"($f) → ($ziel)"
-        sudo install -m 0644 $f $ziel
-    }
-
-    let kanshi = $"($dir)/kanshi-config"
-    if ($kanshi | path exists) {
-        mkdir ~/.config/kanshi
-        cp $kanshi ~/.config/kanshi/config
-        print $"($kanshi) → ~/.config/kanshi/config"
-    }
-
-    # Noctalia 4 (Images bis Fedora 44)
-    let noctalia = $"($dir)/noctalia-settings.json"
-    if ($noctalia | path exists) {
-        mkdir ~/.config/noctalia
-        cp $noctalia ~/.config/noctalia/settings.json
-        print $"($noctalia) → ~/.config/noctalia/settings.json"
-    }
-
-    # Noctalia 5 (Images ab Fedora 45)
-    let noctalia5 = $"($dir)/noctalia.toml"
-    if ($noctalia5 | path exists) {
-        mkdir ~/.config/noctalia
-        cp $noctalia5 ~/.config/noctalia/config.toml
-        print $"($noctalia5) → ~/.config/noctalia/config.toml"
-    }
-
-    # Anmeldebildschirm; wirkt beim naechsten Start des Greeters
-    let greeter = $"($dir)/greeter.toml"
-    if ($greeter | path exists) {
-        sudo install -D -m 0644 $greeter /etc/noctalia-greeter/greeter.toml
-        print $"($greeter) → /etc/noctalia-greeter/greeter.toml"
-    }
-
-    # Hilfsskripte, die Sway oder Noctalia aufrufen
-    let skripte = (glob $"($dir)/*.sh")
-    if ($skripte | is-not-empty) {
-        mkdir ~/.config/sway/scripts
-        $skripte | each { |f|
-            ^install -m 0755 $f ("~/.config/sway/scripts" | path expand)
-            print $"($f) → ~/.config/sway/scripts/"
-        }
-    }
-}
+# --- Pruefung auf dem Zielrechner -------------------------------------------
+#
+# Anpassungen je Rechner liegen im Projekt atomic-logbook unter
+# hosts/<id>/files/ und werden dort mit scripts/apply-host.sh eingespielt.
 
 # Prüft vor einem `bootc upgrade`, ob eine lokale /etc-Datei den Image-
 # Fix für den Noctalia-Startpfad ueberschreiben wuerde.

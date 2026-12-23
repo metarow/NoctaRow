@@ -14,17 +14,17 @@ Betreiber: MetaRow Software UG
 > nur dem Terminal (foot) zugeordnet. Details in
 > `docs/15-noctarow-basis-image.md`.
 >
-> Fedora 45 mit Noctalia 5 läuft auf dem **Dozenten-PC** (seit 2026-12-21, auf
-> der abgeleiteten DisplayLink-Variante). **ASUS X515JA** und **Yoga 920**
-> laufen noch auf dem 44er Image mit Noctalia 4. Letzter Repo-Stand dafür ist
-> `936b1e9`; neu bauen lässt er sich zurzeit nicht, weil `noctalia-legacy` in
-> Terra fehlt.
+> Fedora 45 mit Noctalia 5 läuft auf allen drei Geräten (Dozenten-PC seit
+> 2026-12-21, Yoga 920 seit 2026-12-22, ASUS X515JA seit 2026-12-23).
 >
-> **Jede Maschine baut bisher selbst** und schaltet über
-> `--transport containers-storage` um. Die Registry ist noch leer, ein
-> `bootc switch quay.io/metarow/noctarow:stable` funktioniert daher **nicht**.
-> Solange das so ist, gibt es keinen gemeinsamen Flottenstand, nur drei
-> lokale Builds. Siehe „Offen" unten.
+> **Umstellung auf quay.io (Entscheidung 2026-12-23):** Das Basis-Image wird
+> einmal gebaut und über `quay.io/metarow/noctarow` verteilt, die Notebooks
+> folgen `:stable`. Bis zum ersten `noctarow release` ist die Registry leer
+> und jedes Gerät läuft auf seinem lokalen Build. Der Dozenten-PC bleibt bei
+> der lokal gebauten DisplayLink-Variante.
+>
+> **Anpassungen je Rechner** liegen nicht mehr hier, sondern im Projekt
+> atomic-logbook unter `hosts/<id>/files/`.
 
 ## Struktur
 
@@ -33,8 +33,7 @@ Betreiber: MetaRow Software UG
 | `Containerfile` | Basis-Image-Definition |
 | `Containerfile.displaylink` | abgeleitetes Image `FROM noctarow:45` mit evdi + DisplayLinkManager — nur für den Dozenten-PC, siehe `docs/23-displaylink-evdi-dozenten-pc.md` |
 | `overlay/` | spiegelt das Image 1:1, `COPY overlay/ /` im Build — Sway-Drop-ins, foot-Default, Anmeldebildschirm (greetd + Noctalia Greeter), vconsole, tmpfiles, Homebrew-Bootstrap (systemd-User-Unit + Skript), Terminal-Shell-Wrapper |
-| `hosts/<name>/` | hostspezifische Overrides (Output, Tastatur, kanshi, Noctalia-Settings, Greeter), per `noctarow apply-host <name>` — aktuell `yoga920`, `asus-x515ja`, `dozenten-pc` |
-| `scripts/` | noctarow.nu (Build/Test/Push, `build-displaylink` für die abgeleitete Variante) |
+| `scripts/` | noctarow.nu (Build, Test, `release`/`promote` nach quay.io, `build-displaylink` für die abgeleitete Variante) |
 | `docs/` | Projektnotizen, Index in `docs/README.md` |
 
 ## Grundsätze
@@ -48,20 +47,28 @@ Betreiber: MetaRow Software UG
   System-Default komplett (schwarzer Bildschirm).
 - **Skalierung:** Der Image-Default ist bewusst konservativ `output * scale 1`,
   damit unbekannte Hardware startet. Abweichungen sind hostspezifisch und
-  liegen in `hosts/<name>/70-output.conf`, etwa `scale 1.5` auf dem Yoga
+  liegen in atomic-logbook (`hosts/<id>/files/`), etwa `scale 1.5` auf dem Yoga
   und `scale 1.3` auf dem ASUS. Hintergrund: `docs/05-hidpi-und-monitore.md`.
 
-## Bauen (auf der Zielmaschine selbst, Nushell)
+## Bauen und veröffentlichen (Nushell)
 
-Jede Maschine ist zugleich Build- und Zielmaschine, es gibt keinen
-Cross-Build und keine zentrale Build-Maschine.
+Das Basis-Image wird auf **einem** Rechner gebaut und nach quay.io
+hochgeladen. Einmalig vorher: `podman login quay.io`, siehe
+`docs/04-quay-veroeffentlichung.md`.
 
 ```nu
 use scripts/noctarow.nu *
 
 noctarow doctor                  # Umgebung prüfen
-noctarow build                   # Basis-Image, rootless
-noctarow build-displaylink       # nur Dozenten-PC, setzt den Basis-Build voraus
+noctarow build --no-cache        # Basis-Image, rootless
+noctarow release                 # -> :45 und :45.<datum>
+noctarow promote 45.20261223     # nach dem Test: :stable auf diesen Stand
+```
+
+Nur lokal, für Tests und für den Dozenten-PC:
+
+```nu
+noctarow build-displaylink       # setzt den Basis-Build voraus
 noctarow to-root                 # rootless -> root's containers-storage
 ```
 
@@ -71,9 +78,18 @@ abgeleitete Variante `noctarow to-root --image noctarow-displaylink`.
 
 ## Wechseln
 
+Einmalig je Notebook, vorher das laufende Deployment pinnen:
+
+```bash
+sudo ostree admin pin 0
+sudo bootc switch quay.io/metarow/noctarow:stable
+sudo systemctl reboot
+```
+
+Danach genügt `sudo bootc upgrade`. Lokaler Build ohne Registry:
+
 ```bash
 sudo bootc switch --transport containers-storage localhost/noctarow:45
-sudo systemctl reboot
 ```
 
 > [!warning] Gleiche Referenz, neuer Inhalt: `switch` ist ein No-Op
@@ -91,12 +107,11 @@ sudo systemctl reboot
 
 ## Offen
 
-Die ersten drei Punkte blockieren den Flottenbetrieb, alles andere ist
-Komfort.
+Der erste Punkt blockiert die Verteilung, alles andere ist Komfort.
 
-- [ ] **Images nach quay.io pushen.** `quay.io/metarow/noctarow` ist angelegt,
-      aber ohne Tags. Bis dahin baut jede Maschine selbst und `:stable` aus
-      `docs/06` existiert nicht. Ablauf: `docs/04-quay-veroeffentlichung.md`
+- [ ] **Erstes Image nach quay.io.** `quay.io/metarow/noctarow` ist angelegt,
+      aber ohne Tags. `noctarow release`, testen, `noctarow promote`.
+      Ablauf: `docs/04-quay-veroeffentlichung.md`
 - [ ] **`LICENSE` anlegen.** Das GitHub-Repo ist öffentlich, eine Lizenzdatei
       fehlt. Vorlage in `docs/10-github-repository.md#schritt-2`
 - [ ] **CI entscheiden.** `docs/10` beschreibt einen Multi-Arch-Workflow,
@@ -104,8 +119,5 @@ Komfort.
       Widerspruch auflösen, dann eins von beidem umsetzen
 - [ ] cosign-Signierung der Images
 - [ ] QEMU-Vortest vor dem Bare-Metal-Boot
-- [ ] Entscheidung: Yoga 920 und ASUS X515JA auf Fedora 45 mit Noctalia 5
-      heben oder auf dem 44er Stand lassen. Vorher je eine `noctalia.toml` in
-      `hosts/yoga920/` und `hosts/asus-x515ja/` anlegen
 - [ ] VPN: dem 45er Image fehlen gegenüber `:44` die NetworkManager-Module für
       L2TP, Libreswan, SSTP und VPNC. Prüfen, ob ein Gerät sie braucht

@@ -1,6 +1,6 @@
 # Noctalia 5: shared bar and dock for all machines.
 # Loaded before ~/.config/noctalia/*.toml; values set there win. Machine
-# specific differences belong in hosts/<name>/noctalia.toml.
+# specific differences are kept in the atomic-logbook project.
 
 [bar.default]
 position = "top"
@@ -39,7 +39,7 @@ hide_when_plugged = true
 
 # Running apps of all monitors and workspaces. active_monitor_only would also
 # hide apps on invisible Sway workspaces (Noctalia 5.8.0). Which monitor shows
-# the dock is set in hosts/<name>/noctalia.toml.
+# the dock is set per machine in atomic-logbook, hosts/<id>/files/.
 [dock]
 enabled = true
 # About half the height it had with 40 px icons and default padding;

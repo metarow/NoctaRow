@@ -138,7 +138,7 @@ mkdir -p overlay/usr/share/sway/config.d \
 | `overlay/usr/libexec/noctarow/terminal-shell` | Terminal-Shell-Wrapper (nu, sonst bash) |
 | `overlay/etc/xdg/foot/foot.ini` | System-Default, Shell-Zuordnung über den Wrapper |
 | `overlay/usr/lib/sddm/sddm.conf.d/` | HiDPI + Tastatur |
-| `hosts/<name>/`, `scripts/` | drei Hosts: `yoga920`, `asus-x515ja`, `dozenten-pc` |
+| `scripts/` | `noctarow.nu`; Host-Dateien seit 2026-12-23 in atomic-logbook |
 
 ## Die Dateien
 

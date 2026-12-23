@@ -73,22 +73,20 @@ liegt noch da.
 
 ## Maschinenspezifische Konfiguration
 
-Das Image ist für alle Geräte identisch. Die Abweichungen kommen nach `/etc`:
+Das Image ist für alle Geräte identisch. Die Abweichungen liegen im Projekt
+atomic-logbook unter `hosts/<id>/files/` und kommen von dort auf den Rechner:
 
 ```nu
-cd ~/projekte/noctarow
-use scripts/noctarow.nu *
-noctarow apply-host yoga920
+cd ~/Projekte/atomic-logbook
+scripts/apply-host.sh            # Unterschiede ansehen
+scripts/apply-host.sh --apply
 swaymsg reload
 ```
 
-Das legt ab:
-
-| Quelle | Ziel |
+| Quelle in `hosts/<id>/files/` | Ziel |
 |---|---|
-| `hosts/yoga920/70-output.conf` | `/etc/sway/config.d/70-output.conf` |
-| `hosts/yoga920/50-keyboard.conf` | `/etc/sway/config.d/50-keyboard.conf` |
-| `hosts/yoga920/kanshi-config` | `~/.config/kanshi/config` |
+| `etc/…` | `/etc/…` |
+| `home/…` | `~/…` |
 
 Weil `/etc/sway/config.d/` in der Include-Kette **über**
 `/usr/share/sway/config.d/` liegt, verdrängen die gleichnamigen Dateien die
@@ -144,11 +142,11 @@ journalctl --user -u kanshi -n 20
 
 ## Für die Flotte
 
-| Maschine | Arch | Image-Tag | Host-Override |
+| Maschine | Arch | Image-Tag | Ordner in atomic-logbook |
 |---|---|---|---|
-| Yoga 920 | x86_64 | `stable` | `hosts/yoga920` |
-| ASUS VivoBook X515JA | x86_64 | `44` (lokal) | `hosts/asus-x515ja` |
-| Dozenten-PC (DisplayLink) | x86_64 | `45-displaylink` (lokal) | `hosts/dozenten-pc` |
+| Yoga 920 | x86_64 | `stable` (geplant, bisher `45` lokal) | `hosts/lenovo-yoga-920-13ikb` |
+| ASUS VivoBook X515JA | x86_64 | `stable` (geplant, bisher `45` lokal) | `hosts/vivobook-asuslaptop-x515ja-r565ja` |
+| Dozenten-PC (DisplayLink) | x86_64 | `noctarow-displaylink:45` (lokal) | `hosts/p8b75-v` |
 | Schulungs-PCs Intel/AMD | x86_64 | `stable` | noch anzulegen |
 | Schulungs-PCs NVIDIA | x86_64 | `stable-nvidia` | eigener Build |
 

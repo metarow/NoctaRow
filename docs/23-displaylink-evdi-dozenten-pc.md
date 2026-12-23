@@ -29,7 +29,7 @@ unter Fedora 44. Drei Dinge haben sich geändert:
 - **Aufwecken:** Schaltet Sway 1.12 nach Bildschirm-aus alle Ausgänge zusammen
   ein, scheitert DisplayLink mit `Backend commit failed`, der Monitor bleibt
   dunkel. Ein zweites `power on` klappt; warum das erste scheitert, ist
-  ungeklärt. `hosts/dozenten-pc/displays-on.sh` fasst nach, aufgerufen über
+  ungeklärt. `displays-on.sh` (atomic-logbook, `hosts/p8b75-v/files/`) fasst nach, aufgerufen über
   `resume_command` in `noctalia.toml`. Wer die Monitore anders abschaltet,
   muss das Skript selbst aufrufen.
 
@@ -167,7 +167,7 @@ Alle grün → Switch, Reboot, `swaymsg -t get_outputs` → dritter Monitor.
 > `Containerfile.displaylink` im Repo (`FROM localhost/noctarow:44`),
 > Build/Rollout über `noctarow build-displaylink` +
 > `noctarow to-root --image noctarow-displaylink`. Host-Override:
-> [[hosts/dozenten-pc/README|hosts/dozenten-pc]].
+> atomic-logbook, `hosts/p8b75-v/`.
 >
 > **Live verifiziert 2026-09-15** nach `bootc switch` + Reboot auf dem
 > Dozenten-PC: Kernel `7.1.13-200.fc44`, `evdi` geladen,

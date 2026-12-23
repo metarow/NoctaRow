@@ -49,13 +49,14 @@ Nach dem Schichtenmodell aus [[docs/01-erkenntnisse]]:
   konservativ, `output * scale 1`. Ein unbekanntes Gerät startet damit
   vielleicht mit winziger Schrift, aber es startet.
 - **Maschinenspezifisch** (`/etc/sway/config.d/70-output.conf`): verdrängt den
-  Default. Kommt aus `hosts/<maschine>/`.
+  Default. Kommt aus atomic-logbook, `hosts/<id>/files/`.
 
 Deployment auf dem Zielrechner:
 
 ```nu
-use scripts/noctarow.nu *
-noctarow apply-host yoga920
+cd ~/Projekte/atomic-logbook
+scripts/apply-host.sh            # Unterschiede ansehen
+scripts/apply-host.sh --apply
 swaymsg reload
 ```
 
@@ -109,7 +110,8 @@ Statisch in der Sway-Config zu skalieren funktioniert nur, solange sich nichts
 ändert. Im Schulungsbetrieb hängt der Beamer mal dran, mal nicht.
 **`kanshi`** löst das deklarativ und ist im Image enthalten.
 
-`~/.config/kanshi/config` (Vorlage in `hosts/yoga920/kanshi-config`):
+`~/.config/kanshi/config` (Vorlage in atomic-logbook,
+`hosts/lenovo-yoga-920-13ikb/files/home/.config/kanshi/config`):
 
 ```
 profile mobil {
@@ -153,8 +155,9 @@ es SDDM; das Paket ist als Rückweg noch im Image.)
 | `/var/lib/noctalia-greeter/sync.toml` | schreibt `noctalia msg greeter-sync`; `greeter.toml` hat Vorrang |
 
 Ohne Vorgabe ordnet der Greeter Monitore nach Anschlussnamen an. Anordnung und
-Skalierung stehen je Rechner in `hosts/<name>/greeter.toml`, und
-`noctarow apply-host <name>` kopiert sie nach `/etc/noctalia-greeter/`. Die
+Skalierung stehen je Rechner in atomic-logbook
+(`hosts/<id>/files/etc/noctalia-greeter/greeter.toml`), und
+`scripts/apply-host.sh --apply` kopiert sie nach `/etc/noctalia-greeter/`. Die
 Datei ersetzt die Image-Vorgabe vollständig, sie wird nicht zusammengeführt.
 Positionen sind logische Pixel, also nach der Skalierung:
 

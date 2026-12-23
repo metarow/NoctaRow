@@ -85,12 +85,8 @@ noctarow/
 │       └── libexec/noctarow/
 │           ├── homebrew-bootstrap.sh   # Installer + nushell/helix via brew
 │           └── terminal-shell          # Wrapper: nu aus brew, sonst bash
-├── hosts/                      # maschinenspezifisch → /etc/sway/config.d/, per `noctarow apply-host <name>`
-│   ├── yoga920/                # Laptop, scale 1.5, kanshi-Profile
-│   ├── asus-x515ja/            # 15,6" FHD, scale 1.3
-│   └── dozenten-pc/            # Desktop, DisplayLink -> laeuft auf noctarow-displaylink
 ├── scripts/
-│   └── noctarow.nu             # build / build-displaylink / test-nested / to-root / push / apply-host
+│   └── noctarow.nu             # build / build-displaylink / test-nested / to-root / release / promote
 └── docs/
     ├── 01 … 24                 # Projektnotizen, nummeriert (Luecken historisch)
     └── archiv/                 # Hyprland-Vorlaeufer
@@ -98,8 +94,9 @@ noctarow/
 
 ## Einrichtung
 
-Jedes Flottengerät ist Build- **und** Zielmaschine — kein Cross-Build, kein
-Windows-/WSL-Umweg. Login-Shell ist bash; `git clone` direkt auf dem Gerät:
+Gebaut wird auf einem Rechner der Flotte, verteilt über quay.io — kein
+Cross-Build, kein Windows-/WSL-Umweg. Anpassungen je Rechner liegen im Projekt
+atomic-logbook (`hosts/<id>/files/`). Login-Shell ist bash; `git clone` direkt auf dem Gerät:
 
 ```bash
 git clone https://github.com/metarow/NoctaRow.git ~/Projekte/NoctaRow

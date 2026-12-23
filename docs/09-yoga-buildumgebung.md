@@ -822,7 +822,8 @@ Deployment als Rollback-Ziel — es liegt noch da, nichts wurde überschrieben.
 Ablauf, Zieldateien und Prüfliste: [[docs/06-lenovo-yoga-deployment#Maschinenspezifische Konfiguration]].
 
 ```nu
-noctarow apply-host yoga920
+cd ~/Projekte/atomic-logbook
+scripts/apply-host.sh --apply
 swaymsg reload
 noctarow output-check
 ```
@@ -832,7 +833,7 @@ noctarow output-check
 > Die aktuelle Projektentscheidung ist jedoch **fraktional `scale 1.5`**
 > (XWayland-Unschärfe bewusst akzeptiert, Rückweg auf `2` falls eine
 > Schulungsflotte Ziel wird). Erwarteter Wert ist damit **`scale: 1.5`**.
-> Gegenprüfen gegen `hosts/yoga920/70-output.conf` und
+> Gegenprüfen gegen `70-output.conf` des Yoga in atomic-logbook und
 > [[docs/05-hidpi-und-monitore]] — auch dort steht in der Empfehlungstabelle
 > noch `scale 2`.
 

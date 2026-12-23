@@ -8,12 +8,12 @@ tags: [bootc, sway, hosts, hardware, deployment]
 
 Das Image ist für alle Geräte identisch (siehe
 [[docs/06-lenovo-yoga-deployment#Maschinenspezifische Konfiguration]]).
-Abweichungen kommen als `hosts/<name>/` ins Repo und werden per
-`noctarow apply-host <name>` auf dem jeweiligen Gerät nachgezogen. Dieses
+Abweichungen liegen im Projekt **atomic-logbook** unter `hosts/<id>/files/`
+und werden dort mit `scripts/apply-host.sh` eingespielt (seit 2026-12-23,
+vorher hier in `hosts/<name>/`). Alle Pfade unten beziehen sich darauf. Dieses
 Dokument ist der wiederholbare Ablauf, um für ein neues Gerät zu ermitteln,
 was überhaupt abweicht — durchgespielt an
-[[hosts/yoga920/README|Yoga 920]], [[hosts/asus-x515ja/README|ASUS X515JA]]
-und [[hosts/dozenten-pc/README|Dozenten-PC]].
+Yoga 920, ASUS X515JA und Dozenten-PC.
 
 ## Ablauf
 
@@ -25,12 +25,8 @@ cat /sys/devices/virtual/dmi/id/product_name
 cat /sys/devices/virtual/dmi/id/board_name
 ```
 
-Konvention: kurz, aus Hersteller + Modell/Board, z. B. `yoga920`,
-`asus-x515ja`. Kein Anspruch auf eine feste Namensschablone — der Name ist
-nur der Schlüssel für `noctarow apply-host`. Liefern `sys_vendor` und
-`product_name` nichts Brauchbares, wie bei Eigenbau-Desktops, ist
-`board_name` der stabilste Identifikator (Beispiel `dozenten-pc`, Board
-`P8B75-V`).
+Den Ordnernamen (`<id>`) liefert `scripts/machine-id.sh` in atomic-logbook aus
+dem Hardware-Modell, z. B. `lenovo-yoga-920-13ikb` oder `p8b75-v`.
 
 ### 1b. Reicht das Basis-Image, oder braucht das Gerät eine eigene Variante?
 
@@ -55,7 +51,7 @@ Warum das nicht ins Basis-Image gehört, steht in
 [[docs/23-displaylink-evdi-dozenten-pc#Architekturentscheidung: evdi gehört NICHT ins Basis-Image]].
 
 Beides schließt sich nicht aus: Ein Gerät mit eigener Image-Variante bekommt
-**trotzdem** ein `hosts/<name>/` für Ausgabe, Tastatur und Noctalia-Settings.
+**trotzdem** ein `hosts/<id>/files/` für Ausgabe, Tastatur und Noctalia-Settings.
 Die Variante liefert die Systemschicht, der Override die Sitzungsschicht.
 
 ### 2. Ausgabe prüfen — braucht es ein `70-output.conf`?
@@ -73,11 +69,11 @@ nötig ist.
 Zwei Gründe für ein eigenes `70-output.conf` trotzdem:
 
 - **HiDPI-Panel**, sichtbar zu kleine oder unscharfe UI bei `scale 1`:
-  fraktionale Skalierung nach dem Muster von `hosts/yoga920/70-output.conf`.
+  fraktionale Skalierung nach dem Muster des Yoga 920 (`etc/sway/config.d/70-output.conf`).
   Faustregel und Hintergrund: [[docs/05-hidpi-und-monitore]].
 - **Kleines Panel, technisch aber kein HiDPI**: `scale 1` ist zwar korrekt
   scharf, aber auf z. B. 13–15" gefühlt zu klein. Beispiel
-  `hosts/asus-x515ja/70-output.conf` (15,6" FHD, `scale 1.3` gezielt auf
+  ASUS X515JA (15,6" FHD, `scale 1.3` gezielt auf
   den Panel-Output, nicht `output *`, damit ein extern angeschlossener
   Monitor nicht mitskaliert). Das ist Geschmackssache am Gerät, nicht per
   Formel herleitbar — vor Ort ausprobieren.
@@ -104,36 +100,33 @@ für die feste Hardware des Geräts, nicht für was gerade eingesteckt ist.
 
 Nur relevant, wenn das Gerät regelmäßig an Dock/Beamer hängt. Ohne
 bekanntes Szenario keine Datei anlegen; Vorlage für später:
-`hosts/yoga920/kanshi-config` (Profile `mobil`/`beamer`/`dock`).
+`home/.config/kanshi/config` des Yoga 920. Monitore mit Platzhalter statt
+Seriennummer angeben (`"Dell Inc. DELL P1911 *"`), das Repository ist öffentlich.
 
 ### 5. Noctalia-Settings sichern
 
-```bash
-cp ~/.config/noctalia/settings.json hosts/<name>/noctalia-settings.json
-```
-
-Enthält auch persönlichen Zustand (Wallpaper-Pfad, Farbschema, Pinned
-Apps) — nach jeder Änderung in der Noctalia-UI hier manuell nachziehen,
-sonst überschreibt der nächste `apply-host` sie wieder. Vor dem Commit kurz
-mit `jq` durchsehen (`wallhavenApiKey` & Co.), ob wirklich nichts
-Sensibles drinsteckt — bei Standard-Feldern (Layout, Wallpaper-Pfad,
-Farbschema) unbedenklich.
+Noctalia 5 liest `~/.config/noctalia/config.toml`. Leiste und Dock kommen aus
+dem Image (`/etc/xdg/noctalia/config.toml`), die Datei je Rechner enthält nur
+Abweichungen. Änderungen aus dem Einstellungsfenster stehen in
+`~/.local/state/noctalia/settings.toml` und haben Vorrang; was bleiben soll,
+von Hand in die `config.toml` übernehmen. Vor dem Commit auf Schlüssel und
+Pfade prüfen.
 
 ### 6. README schreiben, anwenden, verifizieren
 
-README im Host-Verzeichnis: Panel/Touchpad-Modell, welche Dateien warum
+Steckbrief `hosts/<id>/README.md`: Panel/Touchpad-Modell, welche Dateien warum
 (nicht) angelegt wurden, die exakten Befehle aus Schritt 1–4 als Beleg
 (nicht nur das Ergebnis — wer als Nächstes ein Gerät anbindet, soll die
 Befehle kopieren können). Läuft das Gerät auf einer eigenen Image-Variante
-(Schritt 1b), gehört das **als Erstes** ins Host-README, samt der
+(Schritt 1b), gehört das **als Erstes** in den Steckbrief, samt der
 Build- und Switch-Befehle. Muster:
-[[hosts/dozenten-pc/README|hosts/dozenten-pc]].
+[[docs/23-displaylink-evdi-dozenten-pc]].
 
 ```bash
-noctarow apply-host <name>
+scripts/apply-host.sh --apply      # in atomic-logbook
 noctarow keyboard-check
 noctarow output-check
-pgrep -a qs
+pgrep -a noctalia
 ```
 
 Prüfliste für die erste Inbetriebnahme insgesamt:

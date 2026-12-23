@@ -1,8 +1,8 @@
 # Noctarow: Vorgabe fuer den Anmeldebildschirm.
 #
 # tmpfiles verlinkt diese Datei nach /var/lib/noctalia-greeter/greeter.toml.
-# Maschinenspezifisch: hosts/<name>/greeter.toml ersetzt sie vollstaendig
-# (`noctarow apply-host`). Was hier steht, hat Vorrang vor "Sync Now" in
+# Maschinenspezifisch: greeter.toml aus atomic-logbook ersetzt sie vollstaendig
+# (`scripts/apply-host.sh`). Was hier steht, hat Vorrang vor "Sync Now" in
 # Noctalia; Farben und Hintergrund fehlen deshalb absichtlich.
 
 [session]

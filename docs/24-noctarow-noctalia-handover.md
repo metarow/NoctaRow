@@ -19,7 +19,7 @@ status: abgeschlossen
 Rollout-Check ergänzt (4.4), QML-Baum nach `/usr` gespiegelt (5),
 Upstream-Stand v4→v5 geprüft und Paket-Rename auf `noctalia-legacy`
 nachvollzogen (6). Alle Abschnitte abgearbeitet. **Live auf dem ASUS
-X515JA verifiziert** ([[hosts/asus-x515ja/README|Host-Override]]) —
+X515JA verifiziert** (Host-Override, heute in atomic-logbook) —
 mit einem Nachtrag zur Ursachendiagnose, siehe Warnkasten in Abschnitt 3.
 
 ---
@@ -224,8 +224,8 @@ v5:
 
 - Paket `noctalia` aus Fedora, Terra entfällt
 - Start mit `exec noctalia`, kein `qs`, keine QML-Kopie
-- Konfiguration in `~/.config/noctalia/config.toml`, im Repo als
-  `hosts/<name>/noctalia.toml`. Die v4-Einstellungen müssen von Hand
+- Konfiguration in `~/.config/noctalia/config.toml`, verwaltet in
+  atomic-logbook (`hosts/<id>/files/`). Die v4-Einstellungen müssen von Hand
   übertragen werden
 - Leiste und Dock sind für alle Rechner gleich und kommen aus dem Image:
   `/etc/xdg/noctalia/config.toml` (`overlay/etc/xdg/noctalia/`). Noctalia
@@ -238,8 +238,7 @@ v5:
 - Sperre und Bildschirm-aus bei Inaktivität sind ab Werk aus und müssen dort
   unter `[idle.behavior.*]` eingeschaltet werden
 
-Umgestellt ist der Dozenten-PC. Yoga und ASUS laufen weiter mit v4, dort fehlt
-noch die `noctalia.toml`.
+Umgestellt sind alle drei Geräte (Stand 2026-12-23).
 
 ### Frühere Einschätzung (2026-08-25, überholt)
 

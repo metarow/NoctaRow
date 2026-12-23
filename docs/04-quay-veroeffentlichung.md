@@ -6,21 +6,19 @@ tags: [quay, registry, oci, manifest, multi-arch, cosign]
 
 # 04 — Veröffentlichung auf quay.io
 
-Ziel: `quay.io/metarow/noctarow` als **öffentliches Repository**, Multi-Arch
-(`amd64` + `arm64`), sodass jede Maschine der Flotte per `bootc switch` daran
+Ziel: `quay.io/metarow/noctarow` als **öffentliches Repository**, zunächst nur
+`amd64`, sodass jede Maschine der Flotte per `bootc switch` daran
 andocken kann.
 
-> [!warning] Noch nicht vollzogen (Stand 2026-09-15)
+> [!warning] Noch nicht vollzogen (Stand 2026-12-23)
 > Das Repository ist angelegt, aber **leer**:
 > ```bash
 > skopeo list-tags docker://quay.io/metarow/noctarow
 > # -> "Tags": []
 > ```
-> Alle drei Geräte bauen bis auf Weiteres selbst und schalten über
-> `--transport containers-storage` um. Solange hier nichts liegt, existiert
-> kein gemeinsamer Flottenstand und die Tags `:45`, `:stable` und
-> `:45.<datum>` aus der Tabelle unten sind Planung, keine Realität. Das ist
-> der erste offene Punkt im Root-`README.md`.
+> Entschieden ist die Verteilung über quay.io (2026-12-23). Bis zum ersten
+> `noctarow release` laufen alle Geräte auf lokalen Builds, und die Tags
+> unten gibt es noch nicht.
 
 ## Einrichtung (einmalig, im Browser)
 
@@ -59,10 +57,10 @@ Podman fragt interaktiv nach Benutzer und Token und legt die Credentials unter
 
 | Tag | Bedeutung | Wer nutzt es |
 |---|---|---|
-| `45` | Manifest-List, aktuell, folgt Fedora 45 | Entwicklung, Test |
-| `45-amd64`, `45-arm64` | arch-spezifisch, Push-Ziele | nur intern |
-| `45.20261221` | gepinnter Stand, unveränderlich | **Schulungsflotte** |
-| `stable` | Alias auf den geprüften gepinnten Stand | Schulungsflotte |
+| `45` | neuester Build, folgt Fedora 45 | Entwicklung, Test |
+| `45-amd64`, `45-arm64` | arch-spezifisch, erst mit Multi-Arch nötig | nur intern |
+| `45.20261221` | fester Stand, wird nie überschrieben | Rückweg, Vergleich |
+| `stable` | Alias auf den geprüften festen Stand | **Notebooks, Schulungsflotte** |
 
 > [!important] Für die Flotte nie ein Floating-Tag
 > Ein Rechner, der mitten im Kurs auf ein frisch gebautes Image aktualisiert,
@@ -77,8 +75,8 @@ mit `arm64` ist damit vertagt, bis eine solche Plattform wieder ansteht.
 
 ```nu
 use scripts/noctarow.nu *
-noctarow build --tag 45
-noctarow push  --tag 45          # → quay.io/metarow/noctarow:45-amd64
+noctarow build --no-cache
+noctarow release                 # → :45 und :45.<datum>
 ```
 
 Braucht es später doch `arm64`, ist der native GitHub-Actions-Runner der
@@ -102,14 +100,17 @@ skopeo inspect --raw docker://quay.io/metarow/noctarow:45
 | from json | get manifests | select platform.architecture
 ```
 
-## Gepinnten Stand veröffentlichen
+## Stand freigeben
+
+Erst testen (im Container und auf einem Notebook), dann `stable` verschieben:
 
 ```nu
-let heute = (date now | format date "%Y%m%d")
-
-podman manifest push --all $"quay.io/metarow/noctarow:45" $"docker://quay.io/metarow/noctarow:45.($heute)"
-skopeo copy $"docker://quay.io/metarow/noctarow:45.($heute)" docker://quay.io/metarow/noctarow:stable
+noctarow promote 45.20261223
 ```
+
+Zurück geht es genauso mit einem älteren Stand. `release` bricht ab, wenn es
+den festen Stand schon gibt; für einen zweiten Build am selben Tag
+`noctarow release --stand 20261223.1`.
 
 ## Alternative: nativ bauen ohne zweite Maschine
 
