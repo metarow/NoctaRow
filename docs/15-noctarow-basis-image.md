@@ -130,7 +130,7 @@ mkdir -p overlay/usr/share/sway/config.d \
 | Pfad | Zweck |
 |---|---|
 | `Containerfile` | Image-Definition (unten) |
-| `overlay/usr/share/sway/config.d/` | 30-borders, 50-keyboard, 70-output, kommentierte Platzhalter 90-bar/90-swayidle, 95-noctalia |
+| `overlay/usr/share/sway/config.d/` | 20-no-swaybg, 30-borders, 50-keyboard, 70-output, kommentierte Platzhalter 90-bar/90-swayidle, 95-noctalia |
 | `overlay/usr/share/noctarow/environment.noctarow` | wird im Build an `/etc/sway/environment` **angehängt** |
 | `overlay/usr/lib/tmpfiles.d/homebrew.conf` | `/var/home/linuxbrew` vorab, User-owned |
 | `overlay/usr/lib/systemd/user/homebrew-bootstrap.service` | Erstinstallation |
