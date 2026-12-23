@@ -5,7 +5,7 @@ firma: MetaRow Software UG
 basis: quay.io/fedora-ostree-desktops/sway-atomic:45
 registry: quay.io/metarow/noctarow
 architekturen: [x86_64]
-status: im Betrieb auf drei Geraeten (eins auf Fedora 45, zwei auf 44), Registry-Verteilung offen
+status: im Betrieb auf drei Geraeten (Fedora 45), Verteilung ueber quay.io
 erstellt: 2026-07-09
 tags: [bootc, fedora, sway, noctalia, nushell, homebrew]
 ---
@@ -17,9 +17,10 @@ Ein bootc-Image auf Basis von **Fedora Sway Atomic**, erweitert um die
 HiDPI-Unterstützung. Gebaut für die Schulungsflotte der MetaRow Software UG.
 
 > [!info] Namensherkunft
-> **Noct**alia + Meta**Row**. Geplante Image-Referenz:
-> `quay.io/metarow/noctarow:45`. Die Registry ist derzeit noch leer, jede
-> Maschine baut lokal — siehe [[docs/04-quay-veroeffentlichung]].
+> **Noct**alia + Meta**Row**. Image-Referenz:
+> `quay.io/metarow/noctarow:stable`, veröffentlicht seit 2026-12-23. Nur der
+> Dozenten-PC baut seine DisplayLink-Variante lokal — siehe
+> [[docs/04-quay-veroeffentlichung]].
 
 ## Dokumentation
 

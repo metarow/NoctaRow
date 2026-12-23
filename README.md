@@ -1,13 +1,13 @@
 # Noctarow
 
 Custom bootc/OCI-Image auf Basis von Fedora Sway Atomic 45 mit Noctalia 5.
-Ziel-Registry: `quay.io/metarow/noctarow` (angelegt, aber noch leer)
+Ziel-Registry: `quay.io/metarow/noctarow` (`:stable`, `:45`, `:45.<datum>`)
 Zielhardware: x86_64-Flotte der MetaRow Software UG, aktuell drei Geräte,
 siehe `docs/06-lenovo-yoga-deployment.md#für-die-flotte`
 
 Betreiber: MetaRow Software UG
 
-> [!info] Stand: im Betrieb, Verteilung noch lokal
+> [!info] Stand: im Betrieb, Verteilung über quay.io
 > Noctalia 5 (Paket `noctalia`) kommt per `dnf` aus den Fedora-Updates.
 > `nushell`/`helix` kommen **nicht** ins Image, sondern zur Laufzeit über
 > Homebrew (`/var/home/linuxbrew`). Login-Shell bleibt `bash`, `nushell` ist
@@ -19,9 +19,8 @@ Betreiber: MetaRow Software UG
 >
 > **Umstellung auf quay.io (Entscheidung 2026-12-23):** Das Basis-Image wird
 > einmal gebaut und über `quay.io/metarow/noctarow` verteilt, die Notebooks
-> folgen `:stable`. Bis zum ersten `noctarow release` ist die Registry leer
-> und jedes Gerät läuft auf seinem lokalen Build. Der Dozenten-PC bleibt bei
-> der lokal gebauten DisplayLink-Variante.
+> folgen `:stable`. Das erste Image ist seit 2026-12-23 veröffentlicht. Der
+> Dozenten-PC bleibt bei der lokal gebauten DisplayLink-Variante.
 >
 > **Anpassungen je Rechner** liegen nicht mehr hier, sondern im Projekt
 > atomic-logbook unter `hosts/<id>/files/`.
@@ -107,11 +106,6 @@ sudo systemctl reboot
 
 ## Offen
 
-Der erste Punkt blockiert die Verteilung, alles andere ist Komfort.
-
-- [ ] **Erstes Image nach quay.io.** `quay.io/metarow/noctarow` ist angelegt,
-      aber ohne Tags. `noctarow release`, testen, `noctarow promote`.
-      Ablauf: `docs/04-quay-veroeffentlichung.md`
 - [ ] **`LICENSE` anlegen.** Das GitHub-Repo ist öffentlich, eine Lizenzdatei
       fehlt. Vorlage in `docs/10-github-repository.md#schritt-2`
 - [ ] **CI entscheiden.** `docs/10` beschreibt einen Multi-Arch-Workflow,
