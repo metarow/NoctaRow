@@ -10,9 +10,16 @@ Von der Anmeldung bis zum freigegebenen Image: `quay.io/metarow/noctarow`,
 öffentlich, vorerst nur `amd64`. Die Notebooks beziehen es von dort.
 Alle Befehle für Nushell, im Verzeichnis `~/Projekte/NoctaRow`.
 
+`noctarow …` ist kein Programm, sondern ein Nushell-Modul. In jedem neuen
+Terminal einmal laden, sonst meldet Nushell „Command `noctarow` not found":
+
+```nu
+use ~/Projekte/NoctaRow/scripts/noctarow.nu *
+```
+
 > [!warning] Noch nicht vollständig durchlaufen (Stand 2026-12-23)
-> Schritte 1 bis 6 sind durchlaufen, `promote` und die Umstellung der
-> Notebooks noch nicht. Menünamen der Weboberfläche sind
+> Schritte 1 bis 7 sind durchlaufen, die Umstellung der Notebooks noch
+> nicht. Menünamen der Weboberfläche sind
 > nicht am aktuellen Stand geprüft. Beim ersten Durchlauf berichtigen.
 
 ## Überblick
