@@ -13,10 +13,12 @@ builtin = "Catppuccin"
 [bar.default]
 thickness = 28
 
-# Dock settings come from the image, too. Until the main monitor is chosen:
-# one dock per monitor with the apps of its visible workspace.
+# Dock settings come from the image, too. Shown on the middle monitor only.
 [dock]
-active_monitor_only = true
+enabled = false
+
+[dock.monitor.HDMI-A-1]
+enabled = true
 
 [idle.behavior.lock]
 enabled = true
