@@ -11,8 +11,8 @@ Von der Anmeldung bis zum freigegebenen Image: `quay.io/metarow/noctarow`,
 Alle Befehle für Nushell, im Verzeichnis `~/Projekte/NoctaRow`.
 
 > [!warning] Noch nicht vollständig durchlaufen (Stand 2026-12-23)
-> Das Repository ist angelegt und öffentlich, aber **leer**. `release` und
-> `promote` liefen noch nie gegen quay.io. Menünamen der Weboberfläche sind
+> Schritte 1 bis 6 sind durchlaufen, `promote` und die Umstellung der
+> Notebooks noch nicht. Menünamen der Weboberfläche sind
 > nicht am aktuellen Stand geprüft. Beim ersten Durchlauf berichtigen.
 
 ## Überblick
@@ -160,6 +160,20 @@ skopeo inspect --no-creds docker://quay.io/metarow/noctarow:45.20261223 | from j
 - [ ] Beide Tags sind da
 - [ ] `Architecture` ist `amd64`, `Created` passt zum Build
 - [ ] Kein Fehler `unauthorized`. Sonst ist das Repository nicht öffentlich
+- [ ] Kein Ablaufdatum, die Spalte `expiration` fehlt oder ist leer:
+
+```nu
+http get "https://quay.io/api/v1/repository/metarow/noctarow/tag/?onlyActiveTags=true" | get tags | select name expiration?
+```
+
+Die Tag-Liste kann kurz nach dem Upload noch leer sein. `skopeo inspect` auf
+den Tag selbst antwortet sofort.
+
+> [!warning] Geerbtes Ablaufdatum
+> Das Fedora-Basis-Image trägt `quay.expires-after=4w`. Ein abgeleitetes Image
+> erbt das, und quay.io löscht dann auch dessen Tags nach vier Wochen
+> (aufgefallen beim ersten Upload, 2026-12-23). `noctarow build` entfernt die
+> Kennzeichnung, `noctarow release` lehnt ein Image mit ihr ab.
 
 ## Schritt 7 — Freigeben
 
@@ -215,6 +229,7 @@ zeigt, und den davor behalten.
 |---|---|
 | `unauthorized` beim Hochladen | nicht angemeldet (nach Neustart!) oder dem Robot fehlt *Write*: Schritt 2 und 3 |
 | `unauthorized` beim Abruf ohne Anmeldung | Repository nicht öffentlich: Schritt 1 |
+| Tag verschwindet nach vier Wochen | geerbtes Ablaufdatum, siehe Schritt 6 |
 | `gibt es schon` | fester Stand vorhanden: `--stand <datum>.1` |
 | Upload bricht ab | Befehl wiederholen, fertige Schichten werden übersprungen. Ist `:45.<datum>` schon oben, aber `:45` nicht, mit neuem `--stand` |
 | Notebook bekommt kein Update | `promote` vergessen: Digests wie in Schritt 7 vergleichen |

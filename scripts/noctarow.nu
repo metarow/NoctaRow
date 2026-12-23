@@ -112,6 +112,10 @@ export def "noctarow build" [
         build
         --tag $full
         --build-arg $"FEDORA_MAJOR=($tag)"
+        # Das Basis-Image traegt quay.expires-after=4w. Geerbt wuerde quay.io
+        # auch unsere Tags nach vier Wochen loeschen, samt `stable`.
+        --unsetlabel quay.expires-after
+        --unsetannotation quay.expires-after
     ]
     if $no_cache { $args = ($args | append "--no-cache") }
     $args = ($args | append ".")
@@ -339,11 +343,22 @@ export def "noctarow release" [
     let stand = if ($stand | is-empty) { date now | format date "%Y%m%d" } else { $stand }
     let fest = $"($tag).($stand)"
 
-    # Ein fester Stand wird nie ueberschrieben. Scheitert die Abfrage, wird
-    # abgebrochen statt angenommen, dass der Tag frei ist.
-    let tags = (^skopeo list-tags $"docker://($IMAGE)" | from json | get Tags)
-    if $fest in $tags {
+    let ablauf = (^podman image inspect $lokal | from json | get 0
+        | [($in.Labels? | default {}) ($in.Annotations? | default {})]
+        | any {|t| "quay.expires-after" in ($t | columns) })
+    if $ablauf {
+        error make { msg: $"($lokal) traegt quay.expires-after, quay.io wuerde die Tags loeschen. Mit `noctarow build` neu bauen." }
+    }
+
+    # Ein fester Stand wird nie ueberschrieben. Direkt nach dem Tag fragen:
+    # Die Tag-Liste von quay.io hinkte beim ersten Upload hinterher. Nur
+    # "manifest unknown" heisst frei, jeder andere Fehler bricht ab.
+    let frage = (^skopeo inspect --raw $"docker://($IMAGE):($fest)" | complete)
+    if $frage.exit_code == 0 {
         error make { msg: $"($IMAGE):($fest) gibt es schon. Anderen Stand angeben, z.B. --stand ($stand).1" }
+    }
+    if not ($frage.stderr =~ "manifest unknown") {
+        error make { msg: $"Abfrage von ($IMAGE):($fest) gescheitert: ($frage.stderr)" }
     }
 
     for ziel in [$fest $tag] {
